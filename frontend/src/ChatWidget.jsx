@@ -294,7 +294,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         onClick={() => setOpen((current) => !current)}
       >
         <span aria-hidden="true">
-          {open ? '×' : <img className="launcher-avatar" src="/chef.svg" alt="" />}
+          {open ? '×' : <img className="launcher-avatar" src={availability === 'loading' ? '/chef-sleep.svg' : '/chef.svg'} alt="" />}
         </span>
         <span>
           {open ? 'Cerrar' : 'Pregúntanos'}
