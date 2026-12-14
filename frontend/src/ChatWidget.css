@@ -33,3 +33,13 @@
 .fv-quick button { font: inherit; font-size: .75rem; background: #fffaf0; color: #783b30; border: 1px solid #bba99a; border-radius: 1rem; padding: .35rem .65rem; cursor: pointer; }
 
 .fv-chat-avatar img,.launcher-avatar{display:block;width:100%;height:100%;border-radius:50%}.fv-chat-avatar{width:2.5rem;height:2.5rem}.launcher-avatar{width:32px;height:32px}
+
+/* El espacio del avatar permanece fijo durante la comprobación inicial. */
+.fv-chef-layers{position:relative;display:inline-grid;vertical-align:middle;flex-shrink:0;background:transparent;opacity:1;transition:opacity 150ms ease}
+.fv-chef-layers[data-chef-state="checking"]{opacity:0;transition:none}
+.fv-chef-layers img{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:50%;opacity:0;transition:opacity 200ms ease}
+.fv-chef-layers[data-chef-state="checking"] img,.fv-chef-layers[data-chef-state="sleep"] img{transition:none}
+.fv-chef-layers[data-chef-state="awake"] .fv-chef-awake,.fv-chef-layers[data-chef-state="sleep"] .fv-chef-asleep{opacity:1}
+/* La primera aparición usa el fundido del contenedor, no dos fundidos. */
+.fv-chef-layers[data-chef-state="checking"] .fv-chef-awake{opacity:1}
+@media(prefers-reduced-motion:reduce){.fv-chef-layers,.fv-chef-layers img{transition:none}}

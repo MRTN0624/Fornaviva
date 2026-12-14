@@ -13,7 +13,30 @@ const MAX_ASSISTANT_HISTORY = 6000
 const MAX_HISTORY = 20000
 const REQUEST_TIMEOUT = 20000
 
+const AVATAR_DELAY_MS = 500
+
+function ChefAvatar({ state, className }) {
+  return (
+    <span className={`${className} fv-chef-layers`} data-chef-state={state} aria-hidden="true">
+      <img className="fv-chef-awake" src="/chef.svg" alt="" />
+      <img className="fv-chef-asleep" src="/chef-sleep.svg" alt="" />
+    </span>
+  )
+}
+
 export default function ChatWidget({ apiBase, availability = 'ready', delayed = false, onRetry, reserveRequest = 0 }) {
+  const [avatarDelayed, setAvatarDelayed] = useState(false)
+  const avatarState = availability !== 'loading' ? 'awake' : avatarDelayed ? 'sleep' : 'checking'
+
+  useEffect(() => {
+    if (availability !== 'loading') {
+      setAvatarDelayed(false)
+      return
+    }
+    const timer = setTimeout(() => setAvatarDelayed(true), AVATAR_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [availability])
+
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
@@ -183,7 +206,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         >
           <header className="fv-chat-header">
             <div className="fv-chat-identity">
-              <span className="fv-chat-avatar" aria-hidden="true"><img src={availability === 'loading' ? '/chef-sleep.svg' : '/chef.svg'} alt="" /></span>
+              <ChefAvatar className="fv-chat-avatar" state={avatarState} />
               <span className="fv-chat-overline">
                 FORNAVIVA · ASISTENTE
               </span>
@@ -294,7 +317,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         onClick={() => setOpen((current) => !current)}
       >
         <span aria-hidden="true">
-          {open ? '×' : <img className="launcher-avatar" src={availability === 'loading' ? '/chef-sleep.svg' : '/chef.svg'} alt="" />}
+          {open ? '×' : <ChefAvatar className="launcher-avatar" state={avatarState} />}
         </span>
         <span>
           {open ? 'Cerrar' : 'Pregúntanos'}

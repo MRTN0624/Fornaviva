@@ -2,11 +2,12 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import ChatWidget from '../src/ChatWidget.jsx'
 
 afterEach(() => {
   cleanup()
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -210,3 +211,46 @@ describe('ChatWidget de Fornaviva', () => {
    rerender(<ChatWidget apiBase="http://localhost:8000" availability="ready" />)
    expect(screen.queryByText('¡Estamos calentando el horno!')).toBeNull()
  })
+
+
+describe('Transición del chef', () => {
+  const props = { apiBase: 'http://localhost:8000' }
+  const state = () => document.querySelector('.fv-chef-layers')?.dataset.chefState
+  it('evita mostrar al chef dormido si responde antes de 500 ms', () => {
+    vi.useFakeTimers()
+    const { rerender } = render(<ChatWidget {...props} availability="loading" />)
+    expect(state()).toBe('checking')
+    act(() => vi.advanceTimersByTime(499))
+    expect(state()).toBe('checking')
+    rerender(<ChatWidget {...props} availability="ready" />)
+    expect(state()).toBe('awake')
+    act(() => vi.advanceTimersByTime(1000))
+    expect(state()).toBe('awake')
+  })
+  it('muestra el chef dormido a los 500 ms y lo sincroniza con la cabecera', () => {
+    vi.useFakeTimers()
+    Element.prototype.scrollIntoView = vi.fn()
+    const { rerender } = render(<ChatWidget {...props} availability="loading" />)
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir asistente de Fornaviva' }))
+    expect(state()).toBe('checking')
+    act(() => vi.advanceTimersByTime(500))
+    expect(state()).toBe('sleep')
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar chat' }))
+    expect(state()).toBe('sleep')
+    rerender(<ChatWidget {...props} availability="ready" />)
+    expect(state()).toBe('awake')
+  })
+  it('reinicia el margen al reintentar tras un error', () => {
+    vi.useFakeTimers()
+    const { rerender, unmount } = render(<ChatWidget {...props} availability="loading" />)
+    act(() => vi.advanceTimersByTime(500))
+    rerender(<ChatWidget {...props} availability="error" />)
+    expect(state()).toBe('awake')
+    rerender(<ChatWidget {...props} availability="loading" />)
+    expect(state()).toBe('checking')
+    act(() => vi.advanceTimersByTime(499))
+    expect(state()).toBe('checking')
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+})
