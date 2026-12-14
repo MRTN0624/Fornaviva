@@ -183,7 +183,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         >
           <header className="fv-chat-header">
             <div className="fv-chat-identity">
-              <span className="fv-chat-avatar" aria-hidden="true"><img src={availability === 'loading' ? '/oven-wait.svg' : '/chef.svg'} alt="" /></span>
+              <span className="fv-chat-avatar" aria-hidden="true"><img src={availability === 'loading' ? '/chef-sleep.svg' : '/chef.svg'} alt="" /></span>
               <span className="fv-chat-overline">
                 FORNAVIVA · ASISTENTE
               </span>
