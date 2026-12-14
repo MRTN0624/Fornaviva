@@ -5,6 +5,7 @@ GET /api/menu      → carta completa (menu.json)
 GET /api/horarios  → horarios semanales (horarios.json)
 GET /api/alergenos → alérgenos por plato (alergenos.json)
 GET /api/faqs      → preguntas frecuentes (faqs.json)
+GET /api/servicios → servicios, métodos de pago e instalaciones
 
 Estos endpoints no dependen del LLM y funcionan siempre.
 """
@@ -44,4 +45,14 @@ def get_faqs():
     datos = cargar_json("faqs.json")
     if datos is None:
         raise HTTPException(status_code=503, detail="No se pudo cargar faqs.json")
+    return datos
+
+@router.get("/servicios")
+def get_servicios():
+    datos = cargar_json("servicios.json")
+    if datos is None:
+        raise HTTPException(
+            status_code=503,
+            detail="No se pudo cargar servicios.json"
+        )
     return datos

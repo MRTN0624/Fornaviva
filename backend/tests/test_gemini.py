@@ -79,8 +79,8 @@ def test_endpoint_usa_modelo_contexto_actual_y_sdk(gemini):
     assert config.response_schema is llm.RespuestaModelo
     assert FAKE_KEY not in config.system_instruction
     datos = json.loads(config.system_instruction.split("DATOS DEL RESTAURANTE:\n", 1)[1])
-    assert set(datos) == {"menu.json", "horarios.json", "alergenos.json", "faqs.json"}
-    assert sum(len(c["platos"]) for c in datos["menu.json"]["carta"]) == 18
+    assert set(datos) == {"menu.json", "horarios.json", "alergenos.json", "faqs.json", "servicios.json", "historia.json"}
+    assert sum(len(c["platos"]) for c in datos["menu.json"]["carta"]) == 20
     assert len(datos["faqs.json"]["preguntas_frecuentes"]) == 10
     assert datos["horarios.json"]["minutos_antes_cierre"] == 90
     assert next(p for p in datos["alergenos.json"]["platos"] if p["id"] == "piz-07")["alergenos"] is None

@@ -1,5 +1,6 @@
 **English** | [Español](CAMBIOS_TESTS.es.md)
 
+> Historical record, not the final v1.1.0 result. The author confirms that v1.1.0 tests passed; final counts are not supplied.
 # Backend test corrections
 
 ## Changes

@@ -19,6 +19,7 @@ from typing import Any, Literal
 from chatbot.intenciones import detectar_intencion
 from chatbot.respuestas import (
     responder_menu,
+    responder_servicios,
     responder_horarios,
     responder_alergenos,
     responder_faq,
@@ -38,7 +39,14 @@ _AVISO_MODO_LIMITADO = (
 class MensajeHistorial(BaseModel):
     model_config = ConfigDict(extra="forbid")
     rol: Literal["user", "assistant"]
-    contenido: str = Field(min_length=1, max_length=2000)
+    contenido: str = Field(min_length=1, max_length=6000)
+
+    @field_validator("contenido")
+    @classmethod
+    def limitar_contenido(cls, v, info):
+        if info.data.get("rol") == "user" and len(v) > 2000:
+            raise ValueError("El mensaje del usuario supera 2000 caracteres.")
+        return v
 
 
 class MensajeEntrada(BaseModel):
@@ -172,6 +180,8 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
         respuesta = prefijo + responder_horarios()
     elif intencion == "alergenos":
         respuesta = prefijo + responder_alergenos(texto)
+    elif intencion == "servicios":
+        respuesta = prefijo + responder_servicios()
     elif intencion == "faq":
         respuesta = prefijo + responder_faq(texto)
     else:

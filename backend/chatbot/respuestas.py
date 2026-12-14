@@ -46,7 +46,8 @@ def responder_menu() -> str:
 
     lineas = ["🍕 **Carta de Fornaviva**\n"]
     for categoria in datos["carta"]:
-        lineas.append(f"### {categoria['categoria']}")
+        nombre = "Bebidas" if categoria["categoria"] == "Bevande" else categoria["categoria"]
+        lineas.append(f"### {nombre}")
         for plato in categoria["platos"]:
             lineas.append(f"**{plato['nombre']}** — {plato['precio']:.2f} €")
             lineas.append(f"  _{plato['descripcion']}_")
@@ -199,6 +200,15 @@ def responder_desconocido() -> str:
         "• 🕐 **Horarios** — escríbeme \"horario\" o \"cuándo abrís\"\n"
         "• 🥗 **Alérgenos** — escríbeme \"alérgenos\" o el nombre de un plato\n"
         "• 📅 **Reservas** — escríbeme \"reserva\" o \"mesa\"\n"
-        "• ❓ **Preguntas frecuentes** — escríbeme \"dónde estáis\" o \"contacto\"\n\n"
+        "• 🏠 **Servicios e instalaciones** — escríbeme \"servicios\"\n"
+        "• ❓ **Preguntas frecuentes** — escríbeme \"preguntas frecuentes\"\n\n"
         "_¿En qué puedo ayudarte?_"
     )
+
+
+def responder_servicios() -> str:
+    datos = cargar_json("servicios.json")
+    if datos is None:
+        return "No consta información sobre los servicios. Consulta con el personal."
+    etiquetas = {"servicio_en_mesa": "Servicio en mesa", "comida_para_llevar": "Comida para llevar", "servicio_a_domicilio": "Servicio a domicilio", "efectivo": "Pago en efectivo", "tarjeta": "Pago con tarjeta", "terraza_exterior": "Terraza exterior", "acceso_adaptado": "Acceso adaptado", "tronas_infantiles": "Tronas infantiles", "wifi": "Wi-Fi"}
+    return "**Servicios de Fornaviva**\n" + "\n".join(f"{etiqueta}: {('Sí' if valor is True else 'No' if valor is False else 'No consta')}" for grupo in datos.values() for clave, valor in grupo.items() if (etiqueta := etiquetas.get(clave)))

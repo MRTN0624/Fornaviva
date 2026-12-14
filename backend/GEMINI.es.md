@@ -98,12 +98,14 @@ Gemini en el backend.
    determinista de Python, sin depender de Gemini.
 
 3. Para las consultas que pueden enviarse al modelo, se construye
-   un contexto utilizando cuatro archivos JSON de `backend/data/`:
+   un contexto utilizando seis archivos JSON de `backend/data/`:
 
    - `menu.json`
    - `alergenos.json`
    - `horarios.json`
    - `faqs.json`
+   - `servicios.json`
+   - `historia.json`
 
    Si alguno no puede cargarse, no se realiza la llamada al proveedor.
 
@@ -370,3 +372,6 @@ la disponibilidad real del proveedor en producción.
 Para comprobar la integración real será necesaria
 una prueba controlada con una pregunta ficticia
 y sin información personal.
+
+
+En v1.1.0 se amplía el contexto con `servicios.json` e `historia.json`. Las pruebas automatizadas han sido superadas según el autor; la comprobación real de Gemini en producción con esta versión sigue pendiente. La clave existente permanece en Render.

@@ -72,7 +72,8 @@ describe('Carta de Fornaviva', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
     render(<App />)
     expect(screen.getByText('Margherita')).toBeTruthy()
-    expect(screen.getByText(/Mostrando la carta guardada/)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Horarios' })).toBeTruthy()
+    expect(screen.getByText('Servicio a domicilio')).toBeTruthy()
   })
 
   it('carga las pizzas desde FastAPI', async () => {

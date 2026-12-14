@@ -1,5 +1,6 @@
 **English** | [Español](ESTABILIZACION.es.md)
 
+> Historical record, not the final v1.1.0 result. The author confirms that v1.1.0 tests passed; final counts are not supplied.
 > Historical record of the earlier stabilization phase. Its results (138 tests) are retained for reference. The provisional adapter described here has been replaced by the optional integration documented in [GEMINI.md](GEMINI.md).
 
 # Backend verification and stabilization
@@ -19,7 +20,7 @@ The Fornaviva API and simulated reservations are retained. No LLM provider is in
 
 - POST body: actual 128 KiB, including chunked transfer. Excess: HTTP 413 before JSON processing.
 - Message: 1–2000 characters, not whitespace-only.
-- History: up to 40 messages, `user`/`assistant` roles, content of 1–2000 characters and a cumulative maximum of 20000 characters.
+- History: up to 40 messages, `user`/`assistant` roles, content of 1–2000 characters for users and 1–6000 for assistants and a cumulative maximum of 20000 characters.
 - State: up to 16 fields; keys up to 64 characters; scalar values up to 100 characters or integers between -1000000 and 1000000. Business fields are subsequently validated against their specific ranges.
 - Unknown request/history fields are rejected. Extra scalar state fields are discarded as before.
 - Invalid schema or field limits: HTTP 422.

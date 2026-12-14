@@ -10,9 +10,23 @@ La aplicación permite consultar la carta de pizzas, los horarios del establecim
 
 El proyecto combina un frontend desarrollado con React y Vite, una API REST construida con Python y FastAPI, y la integración de inteligencia artificial mediante Google Gemini.
 
-**Estado:** proyecto finalizado, desplegado y publicado.
+**Estado:** desarrollo de v1.1.0 finalizado; publicación y comprobación real de Gemini en producción pendientes.
 
-**Versión oficial:** `v1.0.0`.
+**Versión documentada:** `v1.1.0`.
+
+## Novedades de v1.1.0
+
+- Horarios semanales, servicios e instalaciones (incluidos métodos de pago), FAQ desplegables y alérgenos por plato visibles en la web.
+- Sección de historia ficticia y navegación hacia ella; logotipo del horno y favicon SVG locales.
+- Carta ampliada: menú infantil de 8,50 € (principal, bebida y postre a elegir) y menú del día de 13 € (martes a viernes); filtros específicos y etiqueta Bebidas en español.
+- Chatbot: avatar del chef en lanzador y cabecera; avatar alternativo `oven-wait.svg` en la cabecera mientras conecta el backend; consultas rápidas de horarios, servicios, alérgenos y reserva.
+- Botón de reserva simulada que abre el chatbot y prepara el mensaje, sin enviar automáticamente ni confirmar una reserva real.
+- Nuevo endpoint `GET /api/servicios`; datos de horarios, servicios, FAQ y alérgenos disponibles desde copias locales y actualizados silenciosamente mediante API; se conservan las copias si falla la consulta.
+- Contexto de Gemini ampliado a seis JSON, incluyendo servicios e historia; modo determinista con información de servicios y etiquetas de bebidas en español; política de contacto ficticio.
+- Historial: hasta 6000 caracteres por respuesta del asistente, 2000 por mensaje del usuario, 40 mensajes y 20000 caracteres acumulados.
+- Script `python scripts/sync_data.py` para sincronizar los datos canónicos del backend con el frontend; pruebas de regresión actualizadas, incluidas las de servicios, contexto y sincronización.
+
+Consulta el [historial de cambios](CHANGELOG.es.md).
 
 ## Objetivo del proyecto
 
@@ -95,28 +109,32 @@ Fornaviva/
 └── README.es.md
 ```
 
-Los datos del restaurante se almacenan en cuatro archivos JSON del backend. El frontend incluye una copia de la carta y un archivo de curiosidades para la espera del asistente. No se utiliza una base de datos para las reservas simuladas.
+Los datos del restaurante se almacenan en seis archivos JSON del backend. El frontend incluye una copia de la carta y un archivo de curiosidades para la espera del asistente. No se utiliza una base de datos para las reservas simuladas.
 
 ## Funcionalidades
 
 ### Carta del restaurante
 
-- Consulta de pizzas, antipasti, dolci y bebidas, con filtros por categoría.
+- Consulta de pizzas, antipasti, dolci, bebidas, menú infantil y menú del día, con filtros por categoría.
 - Visualización de nombres, descripciones y precios. Los ingredientes se pueden consultar mediante el asistente cuando constan en los datos.
 - Disponibilidad inmediata mediante una copia local de la carta.
 - Actualización silenciosa mediante la API REST; si falla, se conserva la carta disponible y se ofrece un reintento.
 
 ### Horarios del establecimiento
 
-- Consulta de horarios mediante el asistente y el endpoint correspondiente.
+- Consulta de horarios directamente en la web, mediante el asistente y el endpoint correspondiente.
 
 ### Información sobre alérgenos
 
-- Consulta mediante el asistente y la API. Los datos son orientativos y no garantizan ausencia de trazas.
+- Consulta por plato en la carta, mediante el asistente y la API. Los datos son orientativos y no garantizan ausencia de trazas.
 
 ### Preguntas frecuentes
 
-- Acceso mediante el asistente y la API a información habitual sobre el establecimiento.
+- Acceso mediante preguntas desplegables en la web, el asistente y la API a información habitual sobre el establecimiento.
+
+### Servicios e historia
+
+- Servicios, instalaciones y métodos de pago visibles en la web; historia ficticia del restaurante.
 
 ### Asistente conversacional con inteligencia artificial
 
@@ -263,11 +281,12 @@ https://fornaviva-api.onrender.com
 | GET | `/api/horarios` | Obtiene los horarios del establecimiento |
 | GET | `/api/alergenos` | Obtiene información sobre alérgenos |
 | GET | `/api/faqs` | Obtiene las preguntas frecuentes |
+| GET | `/api/servicios` | Obtiene servicios, instalaciones y métodos de pago |
 | POST | `/api/chat` | Procesa mensajes mediante Gemini opcional o lógica determinista |
 
 ### Ejemplos de peticiones HTTP
 
-A continuación, se muestran ejemplos de utilización de los cinco endpoints de la API REST de Fornaviva mediante `curl`.
+A continuación, se muestran ejemplos de utilización de los endpoints de la API REST de Fornaviva mediante `curl`.
 
 #### 1. Consultar la carta de pizzas
 
@@ -343,6 +362,12 @@ Cuerpo de la petición en formato JSON:
 
 El backend devuelve un objeto JSON con `respuesta` (texto) y `estado_reserva` (objeto o nulo). Las reservas se gestionan en Python. Si Gemini no está habilitado o no está disponible, se utilizan respuestas deterministas; al alcanzar el presupuesto local se devuelve un aviso específico.
 
+#### 6. Consultar servicios
+
+```bash
+curl -X GET https://fornaviva-api.onrender.com/api/servicios
+```
+
 ### Verificación de las peticiones
 
 Los cinco endpoints han sido comprobados mediante Postman durante la fase de seguridad y rendimiento del proyecto, obteniendo respuestas satisfactorias con código HTTP `200 OK`.
@@ -388,7 +413,7 @@ FastAPI genera documentación interactiva y el esquema OpenAPI. Las rutas config
 - [ReDoc](https://fornaviva-api.onrender.com/redoc)
 - [OpenAPI JSON](https://fornaviva-api.onrender.com/openapi.json)
 
-Además de los cinco endpoints funcionales, `GET /` devuelve información básica del proyecto.
+Además de los endpoints funcionales, `GET /` devuelve información básica del proyecto.
 
 ## Instalación y ejecución local
 
@@ -556,7 +581,7 @@ El proyecto utiliza Pytest para las pruebas del backend y Vitest para las prueba
 
 En la ejecución registrada durante el desarrollo se superaron las 211 pruebas. Los resultados corresponden a una etapa anterior a los refinamientos finales.
 
-Estas cifras no representan la cobertura del código ni certifican el resultado de la versión final. La suite del frontend contiene actualmente 20 casos de prueba declarados. Una aserción de `frontend/tests/App.test.jsx` corresponde al comportamiento anterior del aviso de sincronización de la carta. No se dispone de un resultado de ejecución de la suite completa tras los últimos refinamientos.
+Estas cifras son históricas, no cobertura ni recuento final. El autor confirma que las pruebas de v1.1.0 se han superado; no se aporta un registro final con recuentos. La prueba real de Gemini con v1.1.0 en producción sigue pendiente.
 
 ### Pruebas manuales de la API REST
 
@@ -711,7 +736,7 @@ Estas limitaciones se consideran aceptables dentro del alcance actual de Fornavi
 
 Fornaviva ha completado las ocho fases de su desarrollo y se presenta como un proyecto finalizado de software full-stack con inteligencia artificial, integrado en el portfolio técnico de su autor.
 
-La versión oficial `v1.0.0` está publicada en GitHub. El código fuente está disponible en este repositorio público y la aplicación y la API REST están desplegadas en Vercel y Render, respectivamente.
+La versión `v1.0.0` es la publicación anterior; esta documentación describe `v1.1.0`, preparada para publicación. El código fuente está disponible en este repositorio público y la aplicación y la API REST están desplegadas en Vercel y Render, respectivamente.
 
 - [Aplicación web](https://fornaviva.vercel.app).
 - [API REST](https://fornaviva-api.onrender.com).

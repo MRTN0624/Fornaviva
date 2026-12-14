@@ -1,5 +1,6 @@
 [English](CAMBIOS_TESTS.md) | **Español**
 
+> Registro histórico, no resultado final de v1.1.0. El autor confirma que las pruebas de v1.1.0 se han superado; no se aporta recuento final.
 # Correcciones de pruebas del backend
 
 ## Cambios

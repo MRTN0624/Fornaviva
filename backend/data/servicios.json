@@ -1,0 +1,17 @@
+{
+  "servicios": {
+    "servicio_en_mesa": true,
+    "comida_para_llevar": true,
+    "servicio_a_domicilio": false
+  },
+  "metodos_de_pago": {
+    "efectivo": true,
+    "tarjeta": true
+  },
+  "instalaciones": {
+    "terraza_exterior": true,
+    "acceso_adaptado": true,
+    "tronas_infantiles": true,
+    "wifi": true
+  }
+}

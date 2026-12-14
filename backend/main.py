@@ -5,7 +5,7 @@ Arrancar en desarrollo:
     cd backend
     uvicorn main:app --reload --port 8000
 
-Variables de entorno (ver .env.example):
+Variables de entorno (configuración local opcional):
     LLM_ENABLED     — true para habilitar Gemini (false por defecto)
     LLM_PROVIDER    — gemini (único proveedor implementado)
     LLM_API_KEY     — clave solo del backend; vacía activa el fallback
@@ -35,7 +35,7 @@ app = FastAPI(
         "Backend del chatbot y la web de Fornaviva, "
         "una pizzería ficticia creada como proyecto de demostración."
     ),
-    version="1.0.0",
+    version="1.1.0",
 )
 
 app.add_middleware(RequestSizeLimitMiddleware)

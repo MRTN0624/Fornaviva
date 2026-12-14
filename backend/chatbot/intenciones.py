@@ -8,6 +8,7 @@ import re
 import unicodedata
 
 PALABRAS_CLAVE = {
+    "servicios": ["servicio en mesa", "servicios", "domicilio", "reparto", "delivery", "llevar", "recoger", "efectivo", "tarjeta", "pago", "pagar", "terraza", "acceso adaptado", "accesibilidad", "trona", "tronas", "wifi", "wi-fi"],
     "menu": [
         "carta", "menu", "plato", "platos", "comer", "comida",
         "precio", "precios", "costar", "cuesta", "entrante", "antipasti",
@@ -34,7 +35,7 @@ PALABRAS_CLAVE = {
         "donde", "ubicacion", "direccion", "como llegar",
         "mascota", "mascotas", "ninos", "infantil",
         "grupo", "grupos", "cancelar", "cancelacion", "politica",
-        "telefono", "contacto", "email", "correo",
+        "telefono", "contacto", "email", "correo", "preguntas frecuentes",
     ],
 }
 
@@ -52,7 +53,9 @@ def detectar_intencion(texto: str) -> str:
     Valores posibles: "menu", "horarios", "alergenos", "reserva", "faq", "desconocido"
     """
     texto_limpio = _quitar_tildes(texto.lower())
-    for intencion in ("reserva", "alergenos", "horarios", "menu", "faq"):
+    if re.search(r"\b(?:servicio en mesa|servicio a domicilio|comida para llevar)\b", texto_limpio):
+        return "servicios"
+    for intencion in ("reserva", "alergenos", "servicios", "horarios", "menu", "faq"):
         for palabra in PALABRAS_CLAVE[intencion]:
             if re.search(r"\b" + re.escape(palabra) + r"\b", texto_limpio):
                 return intencion

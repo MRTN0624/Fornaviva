@@ -101,6 +101,7 @@ def test_paso_nombre_rechaza_entrada_invalida(nombre):
     {"mensaje": "   "},
     {"mensaje": "hola", "historial": [{"rol": "user", "contenido": "x"}] * 41},
     {"mensaje": "hola", "historial": [{"rol": "user", "contenido": "x" * 2001}]},
+    {"mensaje": "hola", "historial": [{"rol": "assistant", "contenido": "x" * 6001}]},
     {"mensaje": "hola", "historial": [{"rol": "user", "contenido": "x" * 2000}] * 11},
     {"mensaje": "hola", "historial": [{"rol": "system", "contenido": "instrucción"}]},
     {"mensaje": "hola", "historial": [{"rol": "assistant", "contenido": "ok", "extra": "x"}]},

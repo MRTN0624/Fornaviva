@@ -2,11 +2,11 @@
   "preguntas_frecuentes": [
     {
       "pregunta": "¿Dónde está Fornaviva?",
-      "respuesta": "Estamos en Via della Fornace, 12, Madrid. Esta es una dirección ficticia de un proyecto de demostración."
+      "respuesta": "Fornaviva es un restaurante ficticio sin ubicación real."
     },
     {
       "pregunta": "¿Cómo puedo contactar con vosotros?",
-      "respuesta": "Puedes llamarnos al 910 123 456 o escribirnos a info@fornaviva.example. Recuerda que Fornaviva es un restaurante ficticio creado como proyecto de demostración."
+      "respuesta": "No hay canales de contacto reales. Recuerda que Fornaviva es un restaurante ficticio creado como proyecto de demostración."
     },
     {
       "pregunta": "¿Se admiten reservas?",
@@ -14,7 +14,7 @@
     },
     {
       "pregunta": "¿Cuánto tiempo guardáis la mesa?",
-      "respuesta": "En esta simulación, guardamos la mesa durante 15 minutos desde la hora reservada. Si llegas tarde, llámanos al 910 123 456 y lo arreglamos."
+      "respuesta": "En esta simulación, guardamos la mesa durante 15 minutos desde la hora reservada. Si llegas tarde, consulta con el personal en un restaurante real."
     },
     {
       "pregunta": "¿Se admiten mascotas?",
@@ -22,7 +22,7 @@
     },
     {
       "pregunta": "¿Hay menú del día?",
-      "respuesta": "Sí, de martes a viernes ofrecemos un menú del día por 13 € que incluye antipasto, pizza o pasta del día, postre o café y pan. Pregunta al personal por las opciones disponibles."
+      "respuesta": "Sí, de martes a viernes ofrecemos un menú del día por 13 € que incluye antipasto, pizza o pasta del día, postre o café y pan. Pregunta al personal por las opciones disponibles. Puedes consultar este menú en la carta."
     },
     {
       "pregunta": "¿Tenéis opciones para celíacos o personas con alergias?",
@@ -30,11 +30,11 @@
     },
     {
       "pregunta": "¿Aceptáis grupos grandes?",
-      "respuesta": "Sí, disponemos de un espacio para grupos de entre 8 y 40 personas. Para grupos de más de 8 comensales te pedimos que reserves con al menos 48 horas de antelación. Llámanos al 910 123 456."
+      "respuesta": "Sí, disponemos de un espacio para grupos de entre 8 y 40 personas. Para grupos de más de 8 comensales te pedimos que reserves con al menos 48 horas de antelación. La gestión de grupos es únicamente orientativa."
     },
     {
       "pregunta": "¿Hay menú infantil?",
-      "respuesta": "Sí, ofrecemos una pizza piccola para los más pequeños por 7 €, con los ingredientes de la Margherita y tamaño reducido. Acompañada de postre sencillo. Consulta disponibilidad con el personal."
+      "respuesta": "Sí, ofrecemos Menù Bambini por 8,50 €. Plato principal a elegir: pizza Margherita infantil, pizza de jamón y queso infantil o pasta con tomate. Bebida: agua mineral o zumo de frutas. Postre: helado de vainilla o chocolate. Consulta disponibilidad y alérgenos con el personal."
     },
     {
       "pregunta": "¿Cuál es la política de cancelación?",

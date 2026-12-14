@@ -370,7 +370,7 @@ def _validar_personas(texto: str):
     if n < 1:
         return "El número de personas debe ser al menos 1."
     if n > 40:
-        return "Para grupos de más de 40 personas, contáctanos directamente al 910 123 456."
+        return "La reserva simulada admite hasta 40 personas. Indica un número menor o igual a 40."
     return n
 
 

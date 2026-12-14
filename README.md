@@ -8,9 +8,23 @@ Fornaviva is a full-stack web application simulating the digital platform of a f
 
 The project combines a React and Vite frontend, a Python and FastAPI REST API, and Google Gemini integration.
 
-**Status:** completed, deployed and published.
+**Status:** v1.1.0 development complete; publication and live Gemini validation pending.
 
-**Official version:** `v1.0.0`.
+**Documented version:** `v1.1.0`.
+
+## What is new in v1.1.0
+
+- Weekly opening hours, services and facilities (including payment methods), expandable FAQs and per-dish allergens visible on the website.
+- Fictional restaurant history section and navigation link; local oven logo and SVG favicon.
+- Expanded menu: €8.50 children's menu (choice of main, drink and dessert) and €13 daily menu (Tuesday–Friday); dedicated filters and Spanish beverage label.
+- Chatbot: chef avatar in launcher and header; alternate `oven-wait.svg` header avatar while connecting to the backend; quick questions for hours, services, allergens and reservations.
+- Simulated reservation button opens the chatbot and prefills the message without automatically sending it or confirming a real booking.
+- New `GET /api/servicios` endpoint; hours, services, FAQs and allergens available from local copies, silently refreshed through the API; copies retained on request failure.
+- Gemini context expanded to six JSON files, including services and history; deterministic mode includes service information and Spanish beverage labels; fictional contact policy.
+- History: up to 6000 characters per assistant response, 2000 per user message, 40 messages and 20000 characters in total.
+- `python scripts/sync_data.py` synchronizes canonical backend data with the frontend; updated regression tests include services, context and synchronization.
+
+See the [changelog](CHANGELOG.md).
 
 ## Project objective
 
@@ -83,7 +97,7 @@ Fornaviva/
 └── README.es.md
 ```
 
-Restaurant data is stored in four backend JSON files. The frontend includes a local menu copy and culinary facts for the assistant's waiting experience. No database is used for simulated reservations.
+Restaurant data is stored in six backend JSON files. The frontend includes a local menu copy and culinary facts for the assistant's waiting experience. No database is used for simulated reservations.
 
 ## Features
 
@@ -100,11 +114,15 @@ Restaurant data is stored in four backend JSON files. The frontend includes a lo
 
 ### Allergen information
 
-- Consult information through the assistant and API. Information is indicative and does not guarantee absence of traces.
+- Consult per-dish information in the menu, through the assistant and API. Information is indicative and does not guarantee absence of traces.
 
 ### Frequently asked questions
 
-- Access common restaurant information through the assistant and API.
+- Access expandable FAQs on the website, through the assistant and API.
+
+### Services and history
+
+- Services, facilities and payment methods visible on the website; fictional restaurant history.
 
 ### AI conversational assistant
 
@@ -244,6 +262,7 @@ https://fornaviva-api.onrender.com
 | GET | `/api/horarios` | Retrieve opening hours |
 | GET | `/api/alergenos` | Retrieve allergen information |
 | GET | `/api/faqs` | Retrieve frequently asked questions |
+| GET | `/api/servicios` | Retrieve services, facilities and payment methods |
 | POST | `/api/chat` | Process messages using optional Gemini or deterministic logic |
 
 ### HTTP request examples
@@ -311,6 +330,12 @@ JSON request body:
 | `estado_reserva` | Simulated reservation state; may be null |
 
 The backend returns a JSON object with `respuesta` (text) and `estado_reserva` (object or null). Python handles reservations. Deterministic responses are used if Gemini is disabled or unavailable; a specific notice is returned when the local budget is exhausted.
+
+#### 6. Retrieve services
+
+```bash
+curl -X GET https://fornaviva-api.onrender.com/api/servicios
+```
 
 ### Request verification
 
@@ -469,7 +494,7 @@ Automated tests and manual checks evaluate application behaviour, stability and 
 | Frontend | Vitest | 12 |
 | **Total** | | **211** |
 
-The recorded development run passed 211 tests before final refinements. These figures do not represent code coverage or certify the final version. The frontend suite currently declares 20 test cases. One assertion in `frontend/tests/App.test.jsx` corresponds to the previous menu synchronization notice behaviour. No complete suite execution result is available after the final refinements.
+The recorded development run passed 211 tests before final refinements. These figures are historical, not coverage or final counts. The author confirms that v1.1.0 tests passed; no final execution log with counts is supplied. Live Gemini validation with v1.1.0 in production remains pending.
 
 ### Manual REST API tests
 
@@ -583,7 +608,7 @@ These limitations are acceptable within Fornaviva's current learning and portfol
 
 ## Publication and portfolio
 
-Fornaviva has completed all eight development phases and is presented as a finished full-stack AI software project in its author's technical portfolio. Official version `v1.0.0` is published on GitHub. Source code is available in this public repository; the application and REST API are deployed on Vercel and Render respectively.
+Fornaviva has completed all eight development phases and is presented as a finished full-stack AI software project in its author's technical portfolio. Version `v1.0.0` is the previous public release; this documentation describes `v1.1.0`, ready for publication. Source code is available in this public repository; the application and REST API are deployed on Vercel and Render respectively.
 
 - [Web application](https://fornaviva.vercel.app)
 - [REST API](https://fornaviva-api.onrender.com)

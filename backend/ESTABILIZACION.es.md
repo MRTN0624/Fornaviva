@@ -1,5 +1,6 @@
 [English](ESTABILIZACION.md) | **Español**
 
+> Registro histórico, no resultado final de v1.1.0. El autor confirma que las pruebas de v1.1.0 se han superado; no se aporta recuento final.
 > Registro de la fase de estabilización anterior. Sus resultados (138 pruebas)
 > se conservan como referencia histórica. El adaptador provisional descrito aquí
 > ha sido sustituido por la integración opcional documentada en [GEMINI.md](GEMINI.es.md).
@@ -29,7 +30,7 @@ incluye el aviso de modo limitado, aunque exista una clave configurada.
   Exceso: HTTP 413 antes de procesar JSON.
 - Mensaje: 1–2000 caracteres, sin aceptar solo espacios.
 - Historial: hasta 40 mensajes, roles `user`/`assistant`, contenido de
-  1–2000 caracteres y un máximo acumulado de 20000 caracteres.
+  1–2000 caracteres para el usuario y 1–6000 para el asistente, con un máximo acumulado de 20000 caracteres.
 - Estado: hasta 16 campos; claves de hasta 64 caracteres; valores escalares
   de hasta 100 caracteres o enteros entre -1000000 y 1000000. Los campos
   de negocio se validan después con sus rangos específicos.

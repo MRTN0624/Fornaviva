@@ -5,13 +5,15 @@ import OvenWait from './OvenWait'
 
 const INTRO = {
   role: 'assistant',
-  text: '¡Ciao! Soy el asistente de Fornaviva. Pregúntame por nuestra carta, horarios, alérgenos o reservas simuladas.',
+  text: '¡Ciao! Soy el asistente de Fornaviva. Pregúntame por nuestra carta, horarios, alérgenos, servicios o reservas simuladas.',
 }
 
 const MAX_MESSAGE = 2000
+const MAX_ASSISTANT_HISTORY = 6000
+const MAX_HISTORY = 20000
 const REQUEST_TIMEOUT = 20000
 
-export default function ChatWidget({ apiBase, availability = 'ready', delayed = false, onRetry }) {
+export default function ChatWidget({ apiBase, availability = 'ready', delayed = false, onRetry, reserveRequest = 0 }) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
@@ -44,22 +46,30 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
     }
   }, [])
 
-  async function send(event) {
+  useEffect(() => {
+    if (reserveRequest) { setOpen(true); setDraft("Quiero reservar una mesa") }
+  }, [reserveRequest])
+
+  async function send(event, quickText) {
     event.preventDefault()
 
-    const text = draft.trim()
+    const text = (quickText ?? draft).trim()
 
     if (availability !== 'ready' || !text || busyRef.current || text.length > MAX_MESSAGE) {
       return
     }
 
-    const history = messages
+    let history = messages
       .filter((message) => !message.error)
       .slice(-20)
       .map((message) => ({
         rol: message.role === 'user' ? 'user' : 'assistant',
-        contenido: message.text.slice(0, MAX_MESSAGE),
+        contenido: message.text.slice(0, message.role === 'user' ? MAX_MESSAGE : MAX_ASSISTANT_HISTORY),
       }))
+
+    while (history.reduce((sum, message) => sum + message.contenido.length, 0) > MAX_HISTORY) {
+      history = history.slice(1)
+    }
 
     const requestId = ++requestIdRef.current
     const controller = new AbortController()
@@ -172,7 +182,8 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
           aria-label="Asistente de Fornaviva"
         >
           <header className="fv-chat-header">
-            <div>
+            <div className="fv-chat-identity">
+              <span className="fv-chat-avatar" aria-hidden="true"><img src={availability === 'loading' ? '/oven-wait.svg' : '/chef.svg'} alt="" /></span>
               <span className="fv-chat-overline">
                 FORNAVIVA · ASISTENTE
               </span>
@@ -237,6 +248,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
           </div>
 
           {availability === 'loading' && delayed ? <OvenWait /> : availability !== 'ready' && <div className="fv-chat-disclaimer"><p role="status">{availability === 'loading' ? 'El chatbot se está despertando…' : 'No se ha podido conectar con el asistente.'}</p>{availability === 'error' && <button type="button" onClick={onRetry}>Reintentar conexión</button>}</div>}
+          {availability === "ready" && !messages.length && !busy && <div className="fv-quick" aria-label="Consultas rápidas">{["Horarios", "Servicios", "Alérgenos", "Quiero reservar una mesa"].map(q => <button key={q} type="button" onClick={e => send(e, q)}>{q}</button>)}</div>}
           <form className="fv-chat-form" onSubmit={send}>
             <label
               htmlFor="fv-chat-input"
@@ -282,7 +294,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         onClick={() => setOpen((current) => !current)}
       >
         <span aria-hidden="true">
-          {open ? '×' : '✳'}
+          {open ? '×' : <img className="launcher-avatar" src="/chef.svg" alt="" />}
         </span>
         <span>
           {open ? 'Cerrar' : 'Pregúntanos'}

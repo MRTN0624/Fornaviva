@@ -27,3 +27,9 @@
 .fv-oven-flame{transform-origin:80px 76px;animation:fv-warm .8s ease-in-out alternate infinite}
 @keyframes fv-warm{to{transform:scale(.88,1.08)}}
 @media(prefers-reduced-motion:reduce){.fv-oven-flame{animation:none}}
+
+.fv-chat-avatar { display: inline-grid; place-items: center; border-radius: 50%; background: #eadbc8; color: #783b30; width: 1.7rem; height: 1.7rem; margin-right: .5rem; flex-shrink: 0; }
+.fv-quick { display: flex; flex-wrap: wrap; gap: .35rem; padding: .5rem .75rem; }
+.fv-quick button { font: inherit; font-size: .75rem; background: #fffaf0; color: #783b30; border: 1px solid #bba99a; border-radius: 1rem; padding: .35rem .65rem; cursor: pointer; }
+
+.fv-chat-avatar img,.launcher-avatar{display:block;width:100%;height:100%;border-radius:50%}.fv-chat-avatar{width:2.5rem;height:2.5rem}.launcher-avatar{width:32px;height:32px}

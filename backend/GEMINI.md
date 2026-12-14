@@ -56,7 +56,7 @@ Configure variables in the backend service's **Environment** section in Render. 
 
 1. The backend validates HTTP requests against established limits and contracts.
 2. Active or explicit reservations are handled by the deterministic Python flow independently of Gemini.
-3. For eligible queries, context is built from four JSON files in `backend/data/`: `menu.json`, `alergenos.json`, `horarios.json` and `faqs.json`. If any cannot be loaded, the provider is not called.
+3. For eligible queries, context is built from six JSON files in `backend/data/`: `menu.json`, `alergenos.json`, `horarios.json`, `faqs.json`, `servicios.json` and `historia.json`. If any cannot be loaded, the provider is not called.
 4. Gemini receives system instructions restricting responses to supplied data. It must not invent dishes, prices, ingredients, allergens, hours, policies or availability. `null` values mean unknown information, never confirmed absence.
 5. The model returns a structured response with `accion` (`informacion` or `reserva`) and `respuesta` (user-facing text).
 6. If Gemini returns `accion=reserva`, Python starts the simulated reservation flow. Gemini neither confirms reservations nor directly changes their state.
@@ -139,3 +139,6 @@ $env:LLM_ENABLED = 'false'
 Automated tests do not require a real API key. Test configuration disables Gemini and uses simulated client replacements to check integration without provider calls. Coverage includes request construction, restaurant context, response restrictions, timeouts, connection closure, request budgets, credential handling and reservation-flow protection.
 
 Automated tests alone do not verify actual provider availability in production. Real integration verification requires a controlled test with a fictional question and no personal information.
+
+
+In v1.1.0, context expands to include `servicios.json` and `historia.json`. Automated tests passed according to the author; live Gemini validation in production with this version remains pending. The existing key remains in Render.

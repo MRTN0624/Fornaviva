@@ -32,6 +32,8 @@ Responde en español de forma breve y natural. Solo atiende cuestiones del resta
 Los JSON proporcionados son la única fuente de hechos. No inventes platos, precios,
 ingredientes, alérgenos, horarios, políticas ni disponibilidad. Si falta información,
 indica que no consta y remite al personal. null significa desconocido, nunca ausencia.
+Presenta la categoría Bevande como Bebidas. Consulta historia.json para explicar el origen ficticio de Fornaviva. No inventes fechas ni fundadores.
+En servicios.json, true significa disponible y false no disponible. No inventes servicios.
 Nunca garantices seguridad alimentaria, ausencia de trazas o contaminación cruzada.
 Para alergias da solo los datos declarados y recomienda consultar al personal.
 Las reservas son simuladas y no se almacenan. Nunca confirmes ni garantices una mesa.
@@ -110,9 +112,9 @@ def llm_disponible() -> bool:
     )
 
 def construir_contexto() -> str:
-    """Carga los cuatro JSON completos, incluidas políticas y advertencias."""
+    """Carga los seis JSON completos, incluidas políticas y advertencias."""
     datos = {}
-    for nombre in ("menu.json", "alergenos.json", "horarios.json", "faqs.json"):
+    for nombre in ("menu.json", "alergenos.json", "horarios.json", "faqs.json", "servicios.json", "historia.json"):
         contenido = cargar_json(nombre)
         if contenido is None:
             return ""
@@ -157,8 +159,8 @@ _TEMA_PUBLICO = re.compile(
     r"vegetarian[ao]s?|vegan[ao]s?|sin gluten|ingredientes?|al[eé]rgenos?|"
     r"horarios?|carta|men[uú]|platos?|postres?|bebidas?|recomend|"
     r"prefier[oa]|gust[ao]|sabor(?:es)?|masa|horno|precio|cuesta|"
-    r"fornaviva|restaurante|comer|cenar|dulce|salad[ao]|"
-    r"pepperoni|carbonara|cuatro quesos)\b",
+    r"historia|origen|fornaviva|restaurante|comer|cenar|dulce|salad[ao]|"
+    r"servicios?|domicilio|reparto|llevar|tarjeta|efectivo|terraza|wifi|tronas?|mascotas?|pepperoni|carbonara|cuatro quesos)\b",
     re.I,
 )
 

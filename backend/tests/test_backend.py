@@ -76,10 +76,10 @@ class TestGetMenu:
         data = r.json()
         assert "carta" in data
 
-    def test_tiene_18_platos(self):
+    def test_tiene_20_platos(self):
         r = client.get("/api/menu")
         total = sum(len(c["platos"]) for c in r.json()["carta"])
-        assert total == 18
+        assert total == 20
 
     def test_todos_tienen_id(self):
         r = client.get("/api/menu")
@@ -133,9 +133,9 @@ class TestGetAlergenos:
     def test_devuelve_200(self):
         assert client.get("/api/alergenos").status_code == 200
 
-    def test_tiene_18_platos(self):
+    def test_tiene_20_platos(self):
         r = client.get("/api/alergenos")
-        assert len(r.json()["platos"]) == 18
+        assert len(r.json()["platos"]) == 20
 
     def test_piz07_alergenos_null(self):
         r = client.get("/api/alergenos")
@@ -145,7 +145,7 @@ class TestGetAlergenos:
     def test_platos_vegetariano_null(self):
         r = client.get("/api/alergenos")
         nulos = [p["id"] for p in r.json()["platos"] if p["vegetariano"] is None]
-        assert set(nulos) == {"piz-03", "piz-06", "piz-07", "dol-02"}
+        assert set(nulos) == {"piz-03", "piz-06", "piz-07", "dol-02", "inf-01", "dia-01"}
 
     def test_ids_coinciden_con_menu(self):
         ids_menu = {
@@ -169,10 +169,11 @@ class TestGetFaqs:
         r = client.get("/api/faqs")
         assert len(r.json()["preguntas_frecuentes"]) == 10
 
-    def test_contiene_telefono_canonico(self):
+    def test_sin_telefono_ficticio(self):
         r = client.get("/api/faqs")
         texto = str(r.json())
-        assert "910 123 456" in texto
+        assert "910 123 456" not in texto
+        assert "sin ubicación real" in texto
 
     def test_sin_la_buena_mesa(self):
         r = client.get("/api/faqs")
@@ -365,7 +366,8 @@ class TestFlujoReserva:
         r = self._post("50", e)
         data = r.json()
         assert data["estado_reserva"]["paso"] == 4
-        assert "910 123 456" in data["respuesta"]   # teléfono canónico de Fornaviva
+        assert "40 personas" in data["respuesta"]
+        assert "910 123 456" not in data["respuesta"]
 
     def test_paso5_confirmacion_si(self):
         r1 = self._post("quiero reservar")
@@ -557,7 +559,8 @@ def test_identidad_publica_fornaviva():
         assert "Forno Rosso" not in r.text
         assert "fornorosso" not in r.text
         assert "La Buena Mesa" not in r.text
-    assert "info@fornaviva.example" in client.get("/api/faqs").text
+    assert "info@fornaviva.example" not in client.get("/api/faqs").text
+    assert "No hay canales de contacto reales" in client.get("/api/faqs").text
     for mensaje in ("carta", "horario", "quiero reservar"):
         r = client.post("/api/chat", json={"mensaje": mensaje})
         assert r.status_code == 200
