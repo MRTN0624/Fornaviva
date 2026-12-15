@@ -12,7 +12,7 @@ React and Vite frontend for Fornaviva, a fictional Italian pizzeria. The Spanish
 - Weekly opening hours, services and facilities (including payment methods), expandable FAQs and per-dish allergens visible on the website.
 - Fictional restaurant history section and navigation link; local oven logo and SVG favicon.
 - Expanded menu: €8.50 children's menu (choice of main, drink and dessert) and €13 daily menu (Tuesday–Friday); dedicated filters and Spanish beverage label.
-- Chatbot: chef avatar in launcher and header; alternate `oven-wait.svg` header avatar while connecting to the backend; quick questions for hours, services, allergens and reservations.
+- Chatbot: synchronized awake (`chef.svg`) and sleeping (`chef-sleep.svg`) chef avatars in the launcher and header, with smooth transitions and a 500 ms connection-check threshold to reduce initial flicker; quick questions for hours, services, allergens and reservations.
 - Simulated reservation button opens the chatbot and prefills the message without automatically sending it or confirming a real booking.
 - New `GET /api/servicios` endpoint; hours, services, FAQs and allergens available from local copies, silently refreshed through the API; copies retained on request failure.
 - Gemini context expanded to six JSON files, including services and history; deterministic mode includes service information and Spanish beverage labels; fictional contact policy.

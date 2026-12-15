@@ -8,7 +8,7 @@ Fornaviva is a full-stack web application simulating the digital platform of a f
 
 The project combines a React and Vite frontend, a Python and FastAPI REST API, and Google Gemini integration.
 
-**Status:** v1.1.0 development complete; publication and live Gemini validation pending.
+**Status:** v1.1.0 development complete and deployed; live Gemini integration validated by the author.
 
 **Documented version:** `v1.1.0`.
 
@@ -17,7 +17,7 @@ The project combines a React and Vite frontend, a Python and FastAPI REST API, a
 - Weekly opening hours, services and facilities (including payment methods), expandable FAQs and per-dish allergens visible on the website.
 - Fictional restaurant history section and navigation link; local oven logo and SVG favicon.
 - Expanded menu: €8.50 children's menu (choice of main, drink and dessert) and €13 daily menu (Tuesday–Friday); dedicated filters and Spanish beverage label.
-- Chatbot: chef avatar in launcher and header; alternate `oven-wait.svg` header avatar while connecting to the backend; quick questions for hours, services, allergens and reservations.
+- Chatbot: synchronized awake (`chef.svg`) and sleeping (`chef-sleep.svg`) chef avatars in the launcher and header, with smooth transitions and a 500 ms connection-check threshold to reduce initial flicker; quick questions for hours, services, allergens and reservations.
 - Simulated reservation button opens the chatbot and prefills the message without automatically sending it or confirming a real booking.
 - New `GET /api/servicios` endpoint; hours, services, FAQs and allergens available from local copies, silently refreshed through the API; copies retained on request failure.
 - Gemini context expanded to six JSON files, including services and history; deterministic mode includes service information and Spanish beverage labels; fictional contact policy.
@@ -97,20 +97,20 @@ Fornaviva/
 └── README.es.md
 ```
 
-Restaurant data is stored in six backend JSON files. The frontend includes a local menu copy and culinary facts for the assistant's waiting experience. No database is used for simulated reservations.
+Restaurant data is stored in six backend JSON files. The frontend includes local copies of the menu, opening hours, services, FAQs and allergens, as well as culinary facts for the assistant's waiting experience. No database is used for simulated reservations.
 
 ## Features
 
 ### Restaurant menu
 
-- Browse pizzas, antipasti, dolci and drinks with category filters.
+- Browse pizzas, antipasti, dolci, drinks, the children’s menu and the daily menu with category filters.
 - Display names, descriptions and prices; ingredients can be queried through the assistant when documented.
 - Immediate availability through a local menu copy.
 - Silent REST API synchronization; on failure, retain the available menu and offer a retry.
 
 ### Opening hours
 
-- Consult opening hours through the assistant and corresponding endpoint.
+- Consult opening hours directly on the website, through the assistant and corresponding endpoint.
 
 ### Allergen information
 
@@ -211,7 +211,7 @@ Historical Lighthouse results:
 | Best practices | 100/100 |
 | SEO | 90/100 |
 
-The last axe check detected no issues.
+A subsequent Lighthouse accessibility audit of v1.1.0 scored 100/100. The last axe check detected no issues.
 
 ### Phase 6 — Security and performance
 
@@ -339,7 +339,7 @@ curl -X GET https://fornaviva-api.onrender.com/api/servicios
 
 ### Request verification
 
-All five endpoints were checked using Postman during the security and performance phase, returning HTTP `200 OK`. Validation checks included `422` for a missing required `mensaje` field and `405` for `DELETE /api/menu`. The curl examples use Bash-compatible syntax.
+The five original functional endpoints were checked using Postman during the security and performance phase, returning HTTP `200 OK`. Validation checks included `422` for a missing required `mensaje` field and `405` for `DELETE /api/menu`. The curl examples use Bash-compatible syntax.
 
 ### Response time considerations
 
@@ -367,7 +367,7 @@ Codes 200, 405 and 422 were checked with Postman; 413 and 503 are defined in the
 - [ReDoc](https://fornaviva-api.onrender.com/redoc)
 - [OpenAPI JSON](https://fornaviva-api.onrender.com/openapi.json)
 
-FastAPI generates these default documentation routes. In addition to the five functional endpoints, `GET /` returns basic project information.
+FastAPI generates these default documentation routes. In addition to the six functional endpoints, `GET /` returns basic project information.
 
 ## Local installation and execution
 
@@ -494,7 +494,7 @@ Automated tests and manual checks evaluate application behaviour, stability and 
 | Frontend | Vitest | 12 |
 | **Total** | | **211** |
 
-The recorded development run passed 211 tests before final refinements. These figures are historical, not coverage or final counts. The author confirms that v1.1.0 tests passed; no final execution log with counts is supplied. Live Gemini validation with v1.1.0 in production remains pending.
+The recorded development run passed 211 tests before final refinements. These figures are historical, not coverage or final counts. The author confirms that v1.1.0 tests passed; no final execution log with counts is supplied. The author also confirms successful live Gemini validation with v1.1.0 in production. The final avatar refinement includes additional regression tests; no updated test execution count is recorded here.
 
 ### Manual REST API tests
 
@@ -506,6 +506,8 @@ Postman integrated into Visual Studio Code was used to check the Render API.
 | GET | `/api/horarios` | 200 OK |
 | GET | `/api/alergenos` | 200 OK |
 | GET | `/api/faqs` | 200 OK |
+| GET | `/api/servicios` | 200 OK |
+| GET | `/` | 200 OK |
 | POST | `/api/chat` | 200 OK |
 
 | Error test | Result |
@@ -527,6 +529,8 @@ Google Lighthouse, WAVE and axe DevTools were used during development to identif
 | Accessibility | 96/100 |
 | Best practices | 100/100 |
 | SEO | 90/100 |
+
+A subsequent Lighthouse accessibility audit of v1.1.0 scored 100/100. Manual screen-reader compatibility has not been verified.
 
 ### axe DevTools results
 
@@ -579,6 +583,8 @@ Manual testing recorded the following deployed API response times:
 
 These are individual Postman measurements, not averages or performance guarantees.
 
+In a subsequent check with the backend active, Chrome recorded 21 HTTP 200 responses from `GET /`, ranging from 59 to 89 ms. These measurements informed the 500 ms visual threshold; they do not guarantee latency.
+
 ### Backend cold start
 
 The backend uses Render's free service. After inactivity, the service may be suspended temporarily; a new request can require reactivation, increasing initial latency. This is known as a cold start. Subsequent requests may be considerably faster.
@@ -593,7 +599,7 @@ Chatbot response time depends on backend availability, network latency, Google G
 
 The menu is displayed from `frontend/src/data/menu.json` and updated through `/api/menu`. On failure, the available copy is retained with a notice and retry option. Changes to `backend/data/menu.json` must also update the frontend copy; a content equality test exists.
 
-The assistant checks `GET /`, not Gemini availability. While connecting, message submission is disabled and the greeting hidden. After three seconds, an oven with continuous animation (disabled for reduced motion) and 20 local culinary facts with source links and pause control appear. Facts rotate every eight seconds. When the backend responds, the waiting display disappears and the greeting appears. Menu and chatbot retries are independent, and each availability request has a 90-second limit. No additional Gemini calls occur during waiting.
+The assistant checks `GET /`, not Gemini availability. Both chef avatars reserve their space during the initial check; if the backend responds before 500 ms, the awake chef appears directly, otherwise the sleeping chef appears while connecting. The avatar uses a 150 ms entrance fade and 200 ms image transitions, disabled when reduced motion is requested. The launcher remains operable during the check. The threshold is a visual heuristic, not a definitive cold-start detector. While connecting, message submission is disabled and the greeting hidden. After three seconds, an oven with continuous animation (disabled for reduced motion) and 20 local culinary facts with source links and pause control appear. Facts rotate every eight seconds. When the backend responds, the waiting display disappears and the greeting appears. Menu and chatbot retries are independent, and each availability request has a 90-second limit. No additional Gemini calls occur during waiting.
 
 ## Known limitations
 
@@ -608,7 +614,7 @@ These limitations are acceptable within Fornaviva's current learning and portfol
 
 ## Publication and portfolio
 
-Fornaviva has completed all eight development phases and is presented as a finished full-stack AI software project in its author's technical portfolio. Version `v1.0.0` is the previous public release; this documentation describes `v1.1.0`, ready for publication. Source code is available in this public repository; the application and REST API are deployed on Vercel and Render respectively.
+Fornaviva has completed all eight development phases and is presented as a finished full-stack AI software project in its author's technical portfolio. Version `v1.0.0` is the previous public release; this documentation describes the completed and deployed `v1.1.0`. Source code is available in this public repository; the application and REST API are deployed on Vercel and Render respectively.
 
 - [Web application](https://fornaviva.vercel.app)
 - [REST API](https://fornaviva-api.onrender.com)

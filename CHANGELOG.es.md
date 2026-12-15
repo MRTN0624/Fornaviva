@@ -2,12 +2,12 @@
 
 # Historial de cambios
 
-## v1.1.0 — preparada para publicación
+## v1.1.0
 
 - Horarios semanales, servicios e instalaciones (incluidos métodos de pago), FAQ desplegables y alérgenos por plato visibles en la web.
 - Sección de historia ficticia y navegación hacia ella; logotipo del horno y favicon SVG locales.
 - Carta ampliada: menú infantil de 8,50 € (principal, bebida y postre a elegir) y menú del día de 13 € (martes a viernes); filtros específicos y etiqueta Bebidas en español.
-- Chatbot: avatar del chef en lanzador y cabecera; avatar alternativo `oven-wait.svg` en la cabecera mientras conecta el backend; consultas rápidas de horarios, servicios, alérgenos y reserva.
+- Chatbot: avatares sincronizados del chef despierto (`chef.svg`) y dormido (`chef-sleep.svg`) en el lanzador y la cabecera, con transiciones suaves y un margen de comprobación de 500 ms para reducir el parpadeo inicial; consultas rápidas de horarios, servicios, alérgenos y reserva.
 - Botón de reserva simulada que abre el chatbot y prepara el mensaje, sin enviar automáticamente ni confirmar una reserva real.
 - Nuevo endpoint `GET /api/servicios`; datos de horarios, servicios, FAQ y alérgenos disponibles desde copias locales y actualizados silenciosamente mediante API; se conservan las copias si falla la consulta.
 - Contexto de Gemini ampliado a seis JSON, incluyendo servicios e historia; modo determinista con información de servicios y etiquetas de bebidas en español; política de contacto ficticio.
@@ -16,7 +16,7 @@
 
 ### Validación
 
-Pruebas superadas según el autor. Pendiente de publicación y prueba real de Gemini en producción.
+El autor confirma las pruebas de v1.1.0 anteriores al último refinamiento del avatar y la validación real de Gemini en producción. Una auditoría posterior de Lighthouse obtuvo 100/100 en accesibilidad; no constituye una certificación completa.
 
 ## v1.0.0
 

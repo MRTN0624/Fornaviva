@@ -10,7 +10,7 @@ La aplicación permite consultar la carta de pizzas, los horarios del establecim
 
 El proyecto combina un frontend desarrollado con React y Vite, una API REST construida con Python y FastAPI, y la integración de inteligencia artificial mediante Google Gemini.
 
-**Estado:** desarrollo de v1.1.0 finalizado; publicación y comprobación real de Gemini en producción pendientes.
+**Estado:** desarrollo de v1.1.0 finalizado y desplegado; integración real de Gemini en producción validada por el autor.
 
 **Versión documentada:** `v1.1.0`.
 
@@ -19,7 +19,7 @@ El proyecto combina un frontend desarrollado con React y Vite, una API REST cons
 - Horarios semanales, servicios e instalaciones (incluidos métodos de pago), FAQ desplegables y alérgenos por plato visibles en la web.
 - Sección de historia ficticia y navegación hacia ella; logotipo del horno y favicon SVG locales.
 - Carta ampliada: menú infantil de 8,50 € (principal, bebida y postre a elegir) y menú del día de 13 € (martes a viernes); filtros específicos y etiqueta Bebidas en español.
-- Chatbot: avatar del chef en lanzador y cabecera; avatar alternativo `oven-wait.svg` en la cabecera mientras conecta el backend; consultas rápidas de horarios, servicios, alérgenos y reserva.
+- Chatbot: avatares sincronizados del chef despierto (`chef.svg`) y dormido (`chef-sleep.svg`) en el lanzador y la cabecera, con transiciones suaves y un margen de comprobación de 500 ms para reducir el parpadeo inicial; consultas rápidas de horarios, servicios, alérgenos y reserva.
 - Botón de reserva simulada que abre el chatbot y prepara el mensaje, sin enviar automáticamente ni confirmar una reserva real.
 - Nuevo endpoint `GET /api/servicios`; datos de horarios, servicios, FAQ y alérgenos disponibles desde copias locales y actualizados silenciosamente mediante API; se conservan las copias si falla la consulta.
 - Contexto de Gemini ampliado a seis JSON, incluyendo servicios e historia; modo determinista con información de servicios y etiquetas de bebidas en español; política de contacto ficticio.
@@ -109,7 +109,7 @@ Fornaviva/
 └── README.es.md
 ```
 
-Los datos del restaurante se almacenan en seis archivos JSON del backend. El frontend incluye una copia de la carta y un archivo de curiosidades para la espera del asistente. No se utiliza una base de datos para las reservas simuladas.
+Los datos del restaurante se almacenan en seis archivos JSON del backend. El frontend incluye copias locales de la carta, horarios, servicios, FAQ y alérgenos, además de un archivo de curiosidades para la espera del asistente. No se utiliza una base de datos para las reservas simuladas.
 
 ## Funcionalidades
 
@@ -229,7 +229,7 @@ Resultados históricos de Lighthouse:
 | Buenas prácticas | 100/100 |
 | SEO | 90/100 |
 
-La última comprobación realizada con axe no presentó incidencias detectadas.
+Una auditoría posterior de Lighthouse de v1.1.0 obtuvo 100/100 en accesibilidad. La última comprobación realizada con axe no presentó incidencias detectadas.
 
 ### Fase 6 — Seguridad y rendimiento
 
@@ -370,7 +370,7 @@ curl -X GET https://fornaviva-api.onrender.com/api/servicios
 
 ### Verificación de las peticiones
 
-Los cinco endpoints han sido comprobados mediante Postman durante la fase de seguridad y rendimiento del proyecto, obteniendo respuestas satisfactorias con código HTTP `200 OK`.
+Los cinco endpoints funcionales originales han sido comprobados mediante Postman durante la fase de seguridad y rendimiento del proyecto, obteniendo respuestas satisfactorias con código HTTP `200 OK`.
 
 También se han realizado pruebas de validación:
 
@@ -581,7 +581,7 @@ El proyecto utiliza Pytest para las pruebas del backend y Vitest para las prueba
 
 En la ejecución registrada durante el desarrollo se superaron las 211 pruebas. Los resultados corresponden a una etapa anterior a los refinamientos finales.
 
-Estas cifras son históricas, no cobertura ni recuento final. El autor confirma que las pruebas de v1.1.0 se han superado; no se aporta un registro final con recuentos. La prueba real de Gemini con v1.1.0 en producción sigue pendiente.
+Estas cifras son históricas, no cobertura ni recuento final. El autor confirma que las pruebas de v1.1.0 se han superado; no se aporta un registro final con recuentos. El autor también confirma la validación real de Gemini con v1.1.0 en producción. El último refinamiento del avatar incorpora pruebas de regresión adicionales; no se registra aquí un recuento actualizado de ejecución.
 
 ### Pruebas manuales de la API REST
 
@@ -593,6 +593,8 @@ Se ha utilizado Postman, integrado en Visual Studio Code, para comprobar el comp
 | GET | `/api/horarios` | 200 OK |
 | GET | `/api/alergenos` | 200 OK |
 | GET | `/api/faqs` | 200 OK |
+| GET | `/api/servicios` | 200 OK |
+| GET | `/` | 200 OK |
 | POST | `/api/chat` | 200 OK |
 
 También se han comprobado situaciones de error:
@@ -622,6 +624,8 @@ Estas herramientas han permitido identificar oportunidades de mejora relacionada
 | Accesibilidad | 96/100 |
 | Buenas prácticas | 100/100 |
 | SEO | 90/100 |
+
+Una auditoría posterior de Lighthouse de v1.1.0 obtuvo 100/100 en accesibilidad. No se ha verificado manualmente la compatibilidad con lectores de pantalla.
 
 ### Resultados de axe DevTools
 
@@ -690,6 +694,8 @@ Durante las pruebas manuales se han registrado diferentes tiempos de respuesta d
 
 Estos valores corresponden a mediciones puntuales realizadas mediante Postman y no representan tiempos medios ni garantías de rendimiento.
 
+En una comprobación posterior con el backend activo, se registraron 21 respuestas HTTP 200 de `GET /` desde Chrome, entre 59 y 89 ms. Estas mediciones orientaron la elección del margen visual de 500 ms; no constituyen una garantía de latencia.
+
 ### Arranque en frío del backend
 
 El backend se encuentra desplegado en el servicio gratuito de Render.
@@ -719,7 +725,7 @@ La interfaz muestra un indicador de espera mientras se procesa el mensaje del us
 
 La carta se muestra desde `frontend/src/data/menu.json` y se actualiza mediante `/api/menu`. Si falla la consulta, se mantiene la copia disponible con un aviso y opción de reintento. Al modificar `backend/data/menu.json`, debe actualizarse también la copia del frontend; existe una prueba de igualdad de contenido.
 
-El asistente comprueba `GET /`, no la disponibilidad de Gemini. Mientras conecta, el envío de mensajes está deshabilitado y el saludo permanece oculto. Tras tres segundos de espera, se muestra un horno con animación continua (desactivada si se solicita movimiento reducido) y 20 curiosidades locales con enlaces a sus fuentes y control de pausa. Las curiosidades rotan cada ocho segundos. Cuando el backend responde, desaparece la espera y aparece el saludo. Los reintentos de carta y chatbot son independientes y cada consulta de disponibilidad tiene un límite de 90 segundos. No se añaden llamadas a Gemini durante esta espera.
+El asistente comprueba `GET /`, no la disponibilidad de Gemini. Ambos avatares reservan su espacio durante la comprobación inicial; si el backend responde antes de 500 ms, aparece directamente el chef despierto; de lo contrario, aparece el chef dormido mientras conecta. El avatar utiliza un fundido de entrada de 150 ms y transiciones entre imágenes de 200 ms, desactivados si se solicita movimiento reducido. El lanzador permanece operativo durante la comprobación. El margen es un criterio visual, no un detector infalible de arranque en frío. Mientras conecta, el envío de mensajes está deshabilitado y el saludo permanece oculto. Tras tres segundos de espera, se muestra un horno con animación continua (desactivada si se solicita movimiento reducido) y 20 curiosidades locales con enlaces a sus fuentes y control de pausa. Las curiosidades rotan cada ocho segundos. Cuando el backend responde, desaparece la espera y aparece el saludo. Los reintentos de carta y chatbot son independientes y cada consulta de disponibilidad tiene un límite de 90 segundos. No se añaden llamadas a Gemini durante esta espera.
 
 ## Limitaciones conocidas
 
@@ -736,7 +742,7 @@ Estas limitaciones se consideran aceptables dentro del alcance actual de Fornavi
 
 Fornaviva ha completado las ocho fases de su desarrollo y se presenta como un proyecto finalizado de software full-stack con inteligencia artificial, integrado en el portfolio técnico de su autor.
 
-La versión `v1.0.0` es la publicación anterior; esta documentación describe `v1.1.0`, preparada para publicación. El código fuente está disponible en este repositorio público y la aplicación y la API REST están desplegadas en Vercel y Render, respectivamente.
+La versión `v1.0.0` es la publicación anterior; esta documentación describe `v1.1.0`, finalizada y desplegada. El código fuente está disponible en este repositorio público y la aplicación y la API REST están desplegadas en Vercel y Render, respectivamente.
 
 - [Aplicación web](https://fornaviva.vercel.app).
 - [API REST](https://fornaviva-api.onrender.com).
