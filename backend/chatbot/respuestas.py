@@ -7,6 +7,7 @@ no están confirmados y añade el aviso de que son datos orientativos.
 """
 
 import json
+import re
 import os
 import unicodedata
 
@@ -39,13 +40,37 @@ _AVISO_ALERGENOS = (
 )
 
 
-def responder_menu() -> str:
+def _normalizar(texto):
+    return re.sub(r"[^\w]+", " ", _quitar_tildes(texto.lower())).strip()
+
+
+def _platos_mencionados(texto, platos):
+    limpio = _normalizar(texto)
+    return [p for p in platos if re.search(r"\b" + re.escape(_normalizar(p["nombre"])) + r"\b", limpio)]
+
+
+def responder_historia():
+    datos = cargar_json("historia.json")
+    return datos["texto"] if datos else "No puedo consultar nuestra historia ahora mismo."
+
+
+def responder_menu(texto="") -> str:
     datos = cargar_json("menu.json")
     if datos is None:
         return "Lo siento, no puedo mostrar la carta en este momento."
 
+    platos = [p for c in datos["carta"] for p in c["platos"]]
+    encontrados = _platos_mencionados(texto, platos)
+    if encontrados:
+        return "\n\n".join(f"**{p['nombre']}** — {p['precio']:.2f} €\n{p['descripcion']}" for p in encontrados)
     lineas = ["🍕 **Carta de Fornaviva**\n"]
-    for categoria in datos["carta"]:
+    categorias = datos["carta"]
+    limpio = _normalizar(texto)
+    for patron, categoria_buscada in [(r"\bmenu infantil\b", "Menú infantil"), (r"\bmenu del dia\b", "Menú del día"), (r"\bpizzas?\b", "Pizzas"), (r"\bpostres?\b", "Dolci"), (r"\bbebidas?\b", "Bevande"), (r"\bentrantes?\b", "Antipasti")]:
+        if re.search(patron, limpio):
+            categorias = [c for c in categorias if c["categoria"] == categoria_buscada]
+            break
+    for categoria in categorias:
         nombre = "Bebidas" if categoria["categoria"] == "Bevande" else categoria["categoria"]
         lineas.append(f"### {nombre}")
         for plato in categoria["platos"]:
@@ -92,13 +117,10 @@ def responder_alergenos(texto: str) -> str:
     texto_limpio = _quitar_tildes(texto.lower())
 
     # Buscar si el usuario menciona un plato concreto por nombre
-    plato_encontrado = None
-    for plato in datos["platos"]:
-        nombre_limpio = _quitar_tildes(plato["nombre"].lower())
-        palabras = nombre_limpio.split()
-        if any(p in texto_limpio for p in palabras if len(p) > 3):
-            plato_encontrado = plato
-            break
+    encontrados = _platos_mencionados(texto, datos["platos"])
+    if len(encontrados) > 1:
+        return "\n\n".join(responder_alergenos(p["nombre"]) for p in encontrados)
+    plato_encontrado = encontrados[0] if encontrados else None
 
     if plato_encontrado:
         lineas = [f"🔍 **Alérgenos: {plato_encontrado['nombre']}**\n"]
@@ -134,12 +156,22 @@ def responder_alergenos(texto: str) -> str:
 
         return "\n".join(lineas) + _AVISO_ALERGENOS
 
-    # Sin plato concreto → mostrar platos con vegetariano confirmado True
+    # Sin plato concreto: no confundir alergias con preferencias vegetarianas.
+    limpio = _normalizar(texto)
+    platos = datos["platos"]
+    if re.search(r"\bpizzas?\b", limpio):
+        platos = [p for p in platos if p["id"].startswith("piz-")]
+    if re.search(r"\b(?:vegano|vegana|veganos|veganas)\b", limpio):
+        confirmados = [p for p in platos if re.search(r"\bapt[oa] para veganos\b", _normalizar(p.get("nota", "")))]
+        return ("**Opciones veganas declaradas:** " + (", ".join(p["nombre"] for p in confirmados) or "No constan opciones confirmadas.") + _AVISO_ALERGENOS)
+    if not re.search(r"\b(?:vegetarian[oa]s?|sin carne)\b", limpio):
+        return ("Puedo consultar los alérgenos declarados de cada plato. No puedo garantizar que un plato sea seguro para una alergia o intolerancia. ¿Qué plato quieres consultar?" + _AVISO_ALERGENOS)
+    # Mostrar únicamente vegetarianos confirmados y separar los desconocidos.
     lineas = ["🥗 **Platos aptos para vegetarianos (confirmados)**\n"]
     lineas.append(f"_{datos['nota']}_\n")
 
-    vegetarianos = [p for p in datos["platos"] if p.get("vegetariano") is True]
-    no_confirmados = [p for p in datos["platos"] if p.get("vegetariano") is None]
+    vegetarianos = [p for p in platos if p.get("vegetariano") is True]
+    no_confirmados = [p for p in platos if p.get("vegetariano") is None]
 
     if vegetarianos:
         for plato in vegetarianos:
@@ -166,14 +198,18 @@ def responder_faq(texto: str) -> str:
         return "Lo siento, no puedo acceder a las preguntas frecuentes en este momento."
 
     texto_limpio = _quitar_tildes(texto.lower())
-    palabras_usuario = set(texto_limpio.split())
+    palabras_usuario = set(_normalizar(texto).split())
+    temas = [(r"\b(?:mascotas?|perros?|animales)\b", 4), (r"\b(?:cancelar|cancelacion)\b", 9), (r"\b(?:ubicacion|ubicados|direccion|donde)\b", 0), (r"\b(?:contacto|contactar|telefono|correo|email)\b", 1), (r"\b(?:grupos?|comensales)\b", 7)]
+    for patron, indice in temas:
+        if re.search(patron, _normalizar(texto)):
+            return "💬 " + datos["preguntas_frecuentes"][indice]["respuesta"]
 
     mejor_puntuacion = 0
     mejor_respuesta = None
 
     for entrada in datos["preguntas_frecuentes"]:
         pregunta_limpia = _quitar_tildes(entrada["pregunta"].lower())
-        palabras_pregunta = set(pregunta_limpia.split())
+        palabras_pregunta = set(_normalizar(pregunta_limpia).split())
         coincidencias = sum(
             1 for p in palabras_usuario
             if len(p) > 3 and p in palabras_pregunta

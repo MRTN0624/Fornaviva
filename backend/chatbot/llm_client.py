@@ -1,31 +1,36 @@
 """Gemini Developer API: opt-in, contexto local, sin estado ni historial personal."""
 import asyncio
-from collections import deque
 import json
 import logging
 import os
 import re
-import threading
-import time
 from typing import Literal
+from enum import Enum
 
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
 from chatbot.respuestas import cargar_json
+from chatbot.llm_budget import Decision, Presupuesto, MAX_REQUESTS_MINUTE, MAX_REQUESTS_DAY
 
 logger = logging.getLogger(__name__)
 
 MODELO_VERIFICADO = "gemini-3.5-flash-lite"
 INICIAR_RESERVA = "__FORNAVIVA_INICIAR_RESERVA__"
+class FalloLLM(Enum):
+    LIMITE_MINUTO = "minuto"
+    LIMITE_DIA = "dia"
+    CUOTA = "cuota"
+    SERVICIO = "servicio"
+    TIEMPO = "tiempo"
+
+
 TIMEOUT_SECONDS = 12
 MAX_OUTPUT_TOKENS = 1024
 MAX_RESPONSE_CHARS = 1800
 MAX_CONTEXT_CHARS = 24000
 MAX_QUESTION_CHARS = 2000
-MAX_REQUESTS_MINUTE = 10
-MAX_REQUESTS_DAY = 100
 
 SYSTEM_INSTRUCTION = """Eres el asistente de Fornaviva, una pizzería ficticia.
 Responde en español de forma breve y natural. Solo atiende cuestiones del restaurante.
@@ -74,30 +79,6 @@ consultar directamente con el personal del restaurante.
 class RespuestaModelo(BaseModel):
     accion: Literal["informacion", "reserva"]
     respuesta: str = Field(max_length=MAX_RESPONSE_CHARS)
-
-class Presupuesto:
-    """Contador compartido por proceso; errores también consumen un intento."""
-    def __init__(self):
-        self.intentos = deque()
-        self.bloqueado_hasta = 0.0
-        self.lock = threading.Lock()
-
-    def admitir(self):
-        with self.lock:
-            ahora = time.monotonic()
-            while self.intentos and ahora - self.intentos[0] >= 86400:
-                self.intentos.popleft()
-            if ahora < self.bloqueado_hasta or len(self.intentos) >= MAX_REQUESTS_DAY:
-                return False
-            if sum(ahora - t < 60 for t in self.intentos) >= MAX_REQUESTS_MINUTE:
-                return False
-            self.intentos.append(ahora)
-            return True
-
-    def enfriar(self):
-        with self.lock:
-            self.bloqueado_hasta = time.monotonic() + 60
-
 
 _presupuesto = Presupuesto()
 
@@ -234,7 +215,7 @@ async def _generar(clave, mensajes, contexto):
             )
 
 
-async def completar(historial: list[dict], contexto: str) -> str | None:
+async def completar(historial: list[dict], contexto: str) -> str | FalloLLM | None:
     """Devuelve texto validado, señal de reserva o None para fallback sin detalles."""
     if not llm_disponible():
         return None
@@ -242,12 +223,20 @@ async def completar(historial: list[dict], contexto: str) -> str | None:
     pregunta = _pregunta_publica(historial, clave)
     if not pregunta or not contexto or len(contexto) > MAX_CONTEXT_CHARS or clave in contexto:
         return None
-    if not _presupuesto.admitir():
-        return "__FORNAVIVA_LIMITE__"
     try:
         mensajes = _preparar_mensajes(historial, clave)
 
         if not mensajes or mensajes[-1].role != "user":
+            return None
+
+        decision = await _presupuesto.admitir()
+        if decision == Decision.MINUTO:
+            return FalloLLM.LIMITE_MINUTO
+        if decision == Decision.DIA:
+            return FalloLLM.LIMITE_DIA
+        if decision == Decision.BLOQUEADO:
+            return FalloLLM.SERVICIO
+        if decision != Decision.ADMITIDO:
             return None
 
         resultado = await asyncio.wait_for(
@@ -314,5 +303,12 @@ async def completar(historial: list[dict], contexto: str) -> str | None:
             type(exc).__name__,
             getattr(exc, "code", "desconocido"),
         )
-        _presupuesto.enfriar()
+        await _presupuesto.enfriar()
+        codigo = getattr(exc, "code", None)
+        if isinstance(exc, TimeoutError) or codigo in (408, 504):
+            return FalloLLM.TIEMPO
+        if codigo == 429:
+            return FalloLLM.CUOTA
+        if codigo == 503:
+            return FalloLLM.SERVICIO
         return None

@@ -2,6 +2,14 @@
 
 # Historial de cambios
 
+## Unreleased — v1.2.0
+
+- Renovación visual mediterránea y chatbot.
+- Arquitectura preparada para Vercel y mejoras del respaldo determinista.
+- Actualización de Vite a 8.4.6 para corregir una vulnerabilidad crítica.
+- Validación local: 216 pruebas backend y 20 frontend.
+- Accesibilidad, TTS, seguridad, evaluación y SEO pendientes.
+
 ## v1.1.0
 
 - Horarios semanales, servicios e instalaciones (incluidos métodos de pago), FAQ desplegables y alérgenos por plato visibles en la web.

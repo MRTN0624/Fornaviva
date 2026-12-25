@@ -8,21 +8,21 @@ import re
 import unicodedata
 
 PALABRAS_CLAVE = {
-    "servicios": ["servicio en mesa", "servicios", "domicilio", "reparto", "delivery", "llevar", "recoger", "efectivo", "tarjeta", "pago", "pagar", "terraza", "acceso adaptado", "accesibilidad", "trona", "tronas", "wifi", "wi-fi"],
+    "servicios": ["servicio en mesa", "servicios", "domicilio", "reparto", "delivery", "llevar", "recoger", "efectivo", "tarjeta", "pago", "pagar", "terraza", "acceso adaptado", "accesibilidad", "trona", "tronas", "wifi", "wi fi"],
     "menu": [
         "carta", "menu", "plato", "platos", "comer", "comida",
         "precio", "precios", "costar", "cuesta", "entrante", "antipasti",
-        "pizza", "pizzas", "postre", "dolci", "bebida", "bevande",
+        "pizza", "pizzas", "ingredientes", "ingrediente", "que lleva", "que contiene", "postre", "dolci", "bebida", "bevande",
         "que teneis", "que hay", "que ofreceis", "que sirveis",
     ],
     "horarios": [
-        "horario", "horarios", "abre", "abrir", "cierra", "cerrar",
+        "horario", "horarios", "abre", "abrir", "abris", "cierra", "cerrar", "cerrais",
         "cuando", "hora", "horas", "turno", "mediodia", "noche",
         "disponible", "disponibilidad", "abierto", "cerrado",
     ],
     "alergenos": [
         "alergeno", "alergenos", "alergia", "alergico", "intolerancia",
-        "vegetariano", "vegetarianos", "vegetariana", "vegetarianas",
+        "sin carne", "veganos", "veganas", "vegetariano", "vegetarianos", "vegetariana", "vegetarianas",
         "vegano", "vegana", "celiaco", "celiaca", "alergica", "alergias",
         "sin gluten", "gluten", "lactosa", "leche", "huevo",
         "frutos secos", "pescado", "marisco",
@@ -52,7 +52,11 @@ def detectar_intencion(texto: str) -> str:
 
     Valores posibles: "menu", "horarios", "alergenos", "reserva", "faq", "desconocido"
     """
-    texto_limpio = _quitar_tildes(texto.lower())
+    texto_limpio = re.sub(r"[^\w]+", " ", _quitar_tildes(texto.lower())).strip()
+    if re.search(r"\b(?:historia|origen|como nacio|como surgio|fundacion)\b", texto_limpio):
+        return "historia"
+    if re.search(r"\b(?:cancelacion|politica de cancelacion|cancelar (?:una |mi |la )?reserva|cuanto tiempo guardais la mesa|mascotas?|perros?)\b", texto_limpio):
+        return "faq"
     if re.search(r"\b(?:servicio en mesa|servicio a domicilio|comida para llevar)\b", texto_limpio):
         return "servicios"
     for intencion in ("reserva", "alergenos", "servicios", "horarios", "menu", "faq"):

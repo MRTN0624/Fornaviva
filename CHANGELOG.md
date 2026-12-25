@@ -2,6 +2,14 @@
 
 # Changelog
 
+## Unreleased — v1.2.0
+
+- Mediterranean visual redesign and chatbot update.
+- Architecture prepared for Vercel and improved deterministic fallback.
+- Vite updated to 8.4.6 to address a critical vulnerability.
+- Local validation: 216 backend and 20 frontend tests.
+- Accessibility, TTS, security, evaluation and SEO pending.
+
 ## v1.1.0
 
 - Weekly opening hours, services and facilities (including payment methods), expandable FAQs and per-dish allergens visible on the website.

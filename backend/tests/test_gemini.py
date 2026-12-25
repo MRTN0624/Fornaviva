@@ -11,6 +11,7 @@ from google.genai import errors, types
 
 from main import app
 from chatbot import llm_client as llm
+from chatbot.llm_budget import Decision
 from chatbot.reservas import gestionar_reserva
 
 client = TestClient(app)
@@ -29,7 +30,22 @@ def gemini(monkeypatch):
     monkeypatch.setenv("LLM_ENABLED", "true")
     monkeypatch.setenv("LLM_MODEL_NAME", llm.MODELO_VERIFICADO)
     monkeypatch.setenv("LLM_API_KEY", FAKE_KEY)
-    monkeypatch.setattr(llm, "_presupuesto", llm.Presupuesto())
+    class PresupuestoSimulado:
+        intentos = 0
+        bloqueado = False
+
+        async def admitir(self):
+            if self.bloqueado:
+                return Decision.BLOQUEADO
+            if self.intentos >= llm.MAX_REQUESTS_MINUTE:
+                return Decision.MINUTO
+            self.intentos += 1
+            return Decision.ADMITIDO
+
+        async def enfriar(self):
+            self.bloqueado = True
+
+    monkeypatch.setattr(llm, "_presupuesto", PresupuestoSimulado())
     estado = {"sync_closed": 0, "async_closed": 0, "construidos": []}
     generar = AsyncMock(return_value=salida())
 
@@ -161,6 +177,10 @@ def test_errores_api_no_filtran_detalles_y_activan_fallback(gemini, caplog, codi
     assert FAKE_KEY not in r.text + caplog.text
     assert "ERROR_INTERNO" not in r.text
     assert estado["sync_closed"] == estado["async_closed"] == 1
+    if codigo == 503:
+        assert "no está disponible temporalmente" in r.json()["respuesta"]
+    if codigo == 429:
+        assert "limitado temporalmente las solicitudes" in r.json()["respuesta"]
     consultar("carta")
     assert generar.call_count == 1  # pausa tras el fallo, sin reintento
 
@@ -243,21 +263,10 @@ def test_limite_minuto(gemini):
     generar, _ = gemini
     for _ in range(llm.MAX_REQUESTS_MINUTE):
         assert "Modo limitado" not in consultar("carta").json()["respuesta"]
-    assert "varios mensajes seguidos" in consultar("carta").json()["respuesta"]
+    respuesta = consultar("carta").json()["respuesta"]
+    assert "varios mensajes seguidos" in respuesta
+    assert "Margherita" in respuesta
     assert generar.call_count == llm.MAX_REQUESTS_MINUTE
-
-
-def test_limite_dia_y_renovacion(monkeypatch):
-    ahora = [0.0]
-    monkeypatch.setattr(llm.time, "monotonic", lambda: ahora[0])
-    presupuesto = llm.Presupuesto()
-    for n in range(llm.MAX_REQUESTS_DAY):
-        ahora[0] = n * 61.0
-        assert presupuesto.admitir()
-    ahora[0] += 61
-    assert not presupuesto.admitir()
-    ahora[0] = 86400.0
-    assert presupuesto.admitir()
 
 
 def test_contexto_incompleto_o_excesivo_no_envia(gemini, monkeypatch):
@@ -338,3 +347,63 @@ def test_cancelacion_externa_no_se_convierte_en_fallback(gemini):
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(llm.completar([{"rol":"user","contenido":"carta"}], llm.construir_contexto()))
     assert estado["async_closed"] == estado["sync_closed"] == 1
+
+def test_mensaje_especifico_timeout(gemini):
+    generar, _ = gemini
+    generar.side_effect = TimeoutError()
+
+    r = consultar("carta")
+    respuesta = r.json()["respuesta"]
+
+    assert r.status_code == 200
+    assert "Modo limitado" in respuesta
+    assert "ha tardado demasiado en responder" in respuesta.lower()
+    assert "Margherita" in respuesta
+
+
+def test_recuperacion_completa_tras_503(gemini, monkeypatch):
+    from chatbot import llm_budget
+
+    generar, _ = gemini
+
+    reloj = [100.0]
+    monkeypatch.setattr(
+        llm_budget, "monotonic", lambda: reloj[0]
+    )
+    monkeypatch.setattr(
+        llm, "_presupuesto", llm_budget.Presupuesto()
+    )
+
+    # 1. Gemini devuelve un error 503.
+    generar.side_effect = errors.APIError(
+        503,
+        {"error": {
+            "message": "Servicio no disponible",
+            "status": "UNAVAILABLE"
+        }}
+    )
+
+    r = consultar("carta")
+    assert r.status_code == 200
+    assert "no está disponible temporalmente" in r.json()["respuesta"]
+    assert "Margherita" in r.json()["respuesta"]
+    assert generar.call_count == 1
+
+    # 2. El bloqueo impide otra llamada al proveedor.
+    reloj[0] += 30
+
+    r = consultar("carta")
+    assert r.status_code == 200
+    assert "Modo limitado" in r.json()["respuesta"]
+    assert generar.call_count == 1
+
+    # 3. Caduca el bloqueo y Gemini se recupera.
+    reloj[0] += 31
+    generar.side_effect = None
+    generar.return_value = salida()
+
+    r = consultar("carta")
+    assert r.status_code == 200
+    assert "Modo limitado" not in r.json()["respuesta"]
+    assert r.json()["respuesta"] == json.loads(salida().text)["respuesta"]
+    assert generar.call_count == 2

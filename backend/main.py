@@ -68,3 +68,8 @@ def root():
         "descripcion": "Pizzería ficticia — proyecto de demostración",
         "docs": "/docs",
     }
+
+
+@app.get("/api/health")
+def health():
+    return {"proyecto": "Fornaviva", "estado": "ok"}

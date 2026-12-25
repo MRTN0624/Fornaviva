@@ -565,3 +565,9 @@ def test_identidad_publica_fornaviva():
         r = client.post("/api/chat", json={"mensaje": mensaje})
         assert r.status_code == 200
         assert "Fornaviva" in r.json()["respuesta"]
+
+
+def test_health_endpoint():
+    response = client.get("/api/health")
+    assert response.status_code == 200
+    assert response.json() == {"proyecto": "Fornaviva", "estado": "ok"}

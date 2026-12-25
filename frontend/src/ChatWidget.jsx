@@ -1,7 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import './ChatWidget.css'
-import OvenWait from './OvenWait'
 
 const INTRO = {
   role: 'assistant',
@@ -13,41 +12,138 @@ const MAX_ASSISTANT_HISTORY = 6000
 const MAX_HISTORY = 20000
 const REQUEST_TIMEOUT = 20000
 
-const AVATAR_DELAY_MS = 500
+function ChefAvatar({ className }) {
+  return <img className={className} src="/chef.svg" alt="" />
+}
 
-function ChefAvatar({ state, className }) {
+function formatInline(text) {
+  return text
+    .split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|_[^_\n]+_)/g)
+    .map((part, index) => {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        return <strong key={index}>{part.slice(2, -2)}</strong>
+      }
+
+      if (
+        part.length > 2 &&
+        ((part.startsWith('*') && part.endsWith('*')) ||
+         (part.startsWith('_') && part.endsWith('_')))
+      ) {
+        return <em key={index}>{part.slice(1, -1)}</em>
+      }
+
+      return part
+    })
+}
+
+function MessageContent({ message }) {
+  if (message.role === 'user') {
+    return message.text
+  }
+
+  const limitedNotice = message.text.match(
+    /^⚠️?\s*\[Modo limitado\s*—\s*([^\]]+)\]\s*/i
+  )
+
+  const content = limitedNotice
+    ? message.text.slice(limitedNotice[0].length)
+    : message.text
+
+  const normalized = content.replace(
+    /[ \t]+-[ \t]+(?=\*\*[^*\r\n]+\*\*:)/g,
+    '\n- '
+  )
+
+  const lines = normalized.split(/\r?\n/)
+  const blocks = []
+  let index = 0
+
+  while (index < lines.length) {
+    const line = lines[index]
+    const bullet = /^\s*[-*•]\s+/
+    const numbered = /^\s*\d+[.)]\s+/
+
+    if (!line.trim()) {
+      index += 1
+      continue
+    }
+
+    if (bullet.test(line) || numbered.test(line)) {
+      const ordered = numbered.test(line)
+      const pattern = ordered ? numbered : bullet
+      const List = ordered ? 'ol' : 'ul'
+      const start = index
+      const items = []
+
+      while (index < lines.length && pattern.test(lines[index])) {
+        items.push(
+          <li key={index}>
+            {formatInline(lines[index].replace(pattern, ''))}
+          </li>
+        )
+        index += 1
+      }
+
+      blocks.push(<List key={start}>{items}</List>)
+      continue
+    }
+
+    blocks.push(
+      <p key={index}>{formatInline(line)}</p>
+    )
+
+    index += 1
+  }
+
   return (
-    <span className={`${className} fv-chef-layers`} data-chef-state={state} aria-hidden="true">
-      <img className="fv-chef-awake" src="/chef.svg" alt="" />
-      <img className="fv-chef-asleep" src="/chef-sleep.svg" alt="" />
-    </span>
+    <div className="fv-chat-content">
+      {limitedNotice && (
+        <div className="fv-chat-limited">
+          <strong>
+            <span aria-hidden="true">⚠ </span>
+            Modo limitado
+          </strong>
+          <p>{limitedNotice[1]}</p>
+        </div>
+      )}
+      {Number.isInteger(message.reservationStep) &&
+        message.reservationStep >= 1 &&
+        message.reservationStep <= 5 && (
+          <div className="fv-reservation-progress">
+            <strong>
+              Reserva simulada - Paso {message.reservationStep} de 5
+            </strong>
+            <div className="fv-reservation-track" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((step) => (
+                <span
+                  key={step}
+                  className={step <= message.reservationStep ? 'active' : ''}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      {blocks}
+    </div>
   )
 }
 
-export default function ChatWidget({ apiBase, availability = 'ready', delayed = false, onRetry, reserveRequest = 0 }) {
-  const [avatarDelayed, setAvatarDelayed] = useState(false)
-  const avatarState = availability !== 'loading' ? 'awake' : avatarDelayed ? 'sleep' : 'checking'
-
-  useEffect(() => {
-    if (availability !== 'loading') {
-      setAvatarDelayed(false)
-      return
-    }
-    const timer = setTimeout(() => setAvatarDelayed(true), AVATAR_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [availability])
-
+export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
   const [open, setOpen] = useState(false)
+  const [hasOpened, setHasOpened] = useState(false)
   const [messages, setMessages] = useState([])
   const [draft, setDraft] = useState('')
   const [reservation, setReservation] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const visibleMessages = availability === 'ready' ? [INTRO, ...messages] : messages
+  const visibleMessages = [INTRO, ...messages]
 
   const endRef = useRef(null)
   const inputRef = useRef(null)
+  const launcherRef = useRef(null)
+  const closeRef = useRef(null)
+  const restoreFocusRef = useRef(false)
   const controllerRef = useRef(null)
   const requestIdRef = useRef(0)
   const busyRef = useRef(false)
@@ -60,7 +156,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
       })
 
     }
-  }, [messages, open, busy, availability])
+  }, [messages, open, busy])
 
   useEffect(() => {
     return () => {
@@ -73,12 +169,27 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
     if (reserveRequest) { setOpen(true); setDraft("Quiero reservar una mesa") }
   }, [reserveRequest])
 
+  useEffect(() => {
+    if (open) {
+      setHasOpened(true)
+      closeRef.current?.focus()
+    } else if (restoreFocusRef.current) {
+      launcherRef.current?.focus()
+      restoreFocusRef.current = false
+    }
+  }, [open])
+
+  function closeChat() {
+    restoreFocusRef.current = true
+    setOpen(false)
+  }
+
   async function send(event, quickText) {
     event.preventDefault()
 
     const text = (quickText ?? draft).trim()
 
-    if (availability !== 'ready' || !text || busyRef.current || text.length > MAX_MESSAGE) {
+    if (!text || busyRef.current || text.length > MAX_MESSAGE) {
       return
     }
 
@@ -153,6 +264,9 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         {
           role: 'assistant',
           text: data.respuesta,
+          reservationStep: data.estado_reserva?.activa === true
+            ? data.estado_reserva.paso
+            : null,
         },
       ])
 
@@ -168,7 +282,7 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         )
       } else {
         setError(
-          'No se ha podido conectar con el asistente. Comprueba que FastAPI esté funcionando e inténtalo de nuevo.',
+          'No se ha podido conectar con el asistente. Inténtalo de nuevo en unos instantes.',
         )
       }
     } finally {
@@ -203,10 +317,16 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
           className="fv-chat-panel"
           role="dialog"
           aria-label="Asistente de Fornaviva"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.preventDefault()
+              closeChat()
+            }
+          }}
         >
           <header className="fv-chat-header">
             <div className="fv-chat-identity">
-              <ChefAvatar className="fv-chat-avatar" state={avatarState} />
+              <ChefAvatar className="fv-chat-avatar" />
               <span className="fv-chat-overline">
                 FORNAVIVA · ASISTENTE
               </span>
@@ -225,7 +345,8 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
 
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                ref={closeRef}
+                onClick={closeChat}
                 title="Cerrar chat"
                 aria-label="Cerrar chat"
               >
@@ -249,29 +370,37 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
                     : 'fv-chat-assistant'
                 }`}
               >
-                {message.text
-                  .replace(/\*\*/g, '')
-                  .replace(/_/g, '')}
+                <MessageContent message={message} />
               </div>
             ))}
 
             {busy && (
               <div className="fv-chat-bubble fv-chat-assistant fv-chat-wait">
-                Escribiendo…
+                <span className="fv-visually-hidden">
+                  El asistente está preparando una respuesta.
+                </span>
+                <span className="fv-chat-typing" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
               </div>
             )}
 
             {error && (
-              <p className="fv-chat-error" role="alert">
-                {error}
-              </p>
+              <div className="fv-chat-error" role="alert">
+                <strong>
+                  <span aria-hidden="true">⚠ </span>
+                  No se ha podido responder
+                </strong>
+                <p>{error}</p>
+              </div>
             )}
 
             <div ref={endRef} />
           </div>
 
-          {availability === 'loading' && delayed ? <OvenWait /> : availability !== 'ready' && <div className="fv-chat-disclaimer"><p role="status">{availability === 'loading' ? 'El chatbot se está despertando…' : 'No se ha podido conectar con el asistente.'}</p>{availability === 'error' && <button type="button" onClick={onRetry}>Reintentar conexión</button>}</div>}
-          {availability === "ready" && !messages.length && !busy && <div className="fv-quick" aria-label="Consultas rápidas">{["Horarios", "Servicios", "Alérgenos", "Quiero reservar una mesa"].map(q => <button key={q} type="button" onClick={e => send(e, q)}>{q}</button>)}</div>}
+          {!messages.length && !busy && <div className="fv-quick" aria-label="Consultas rápidas">{["Horarios", "Servicios", "Alérgenos", "Quiero reservar una mesa"].map(q => <button key={q} type="button" onClick={e => send(e, q)}>{q}</button>)}</div>}
           <form className="fv-chat-form" onSubmit={send}>
             <label
               htmlFor="fv-chat-input"
@@ -286,13 +415,13 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={MAX_MESSAGE}
-              placeholder={availability === 'loading' ? 'El chatbot se está despertando…' : availability === 'error' ? 'Asistente no disponible' : 'Escribe tu pregunta…'}
-              disabled={busy || availability !== 'ready'}
+              placeholder="Escribe tu pregunta…"
+              disabled={busy}
             />
 
             <button
               type="submit"
-              disabled={busy || availability !== 'ready' || !draft.trim()}
+              disabled={busy || !draft.trim()}
               aria-label="Enviar mensaje"
             >
               ↗
@@ -305,24 +434,24 @@ export default function ChatWidget({ apiBase, availability = 'ready', delayed = 
         </section>
       )}
 
-      <button
-        className="fv-chat-launcher"
-        type="button"
-        aria-expanded={open}
-        aria-label={
-          open
-            ? 'Cerrar asistente'
-            : 'Abrir asistente de Fornaviva'
-        }
-        onClick={() => setOpen((current) => !current)}
-      >
-        <span aria-hidden="true">
-          {open ? '×' : <ChefAvatar className="launcher-avatar" state={avatarState} />}
-        </span>
-        <span>
-          {open ? 'Cerrar' : 'Pregúntanos'}
-        </span>
-      </button>
+      {!open && (
+        <button
+          ref={launcherRef}
+          className="fv-chat-launcher"
+          type="button"
+          aria-expanded={false}
+          aria-haspopup="dialog"
+          aria-label="Abrir asistente de Fornaviva"
+          onClick={() => setOpen(true)}
+        >
+          {!hasOpened && (
+            <span className="fv-chat-hint" aria-hidden="true">
+              ¿Te ayudo?
+            </span>
+          )}
+          <ChefAvatar className="launcher-avatar" />
+        </button>
+      )}
     </div>
   )
 }

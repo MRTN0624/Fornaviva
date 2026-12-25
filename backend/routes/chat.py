@@ -19,6 +19,7 @@ from typing import Any, Literal
 from chatbot.intenciones import detectar_intencion
 from chatbot.respuestas import (
     responder_menu,
+    responder_historia,
     responder_servicios,
     responder_horarios,
     responder_alergenos,
@@ -26,7 +27,7 @@ from chatbot.respuestas import (
     responder_desconocido,
 )
 from chatbot.reservas import gestionar_reserva, _sanitizar_estado
-from chatbot.llm_client import completar, construir_contexto, INICIAR_RESERVA
+from chatbot.llm_client import completar, construir_contexto, INICIAR_RESERVA, FalloLLM
 
 router = APIRouter()
 
@@ -151,17 +152,6 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
         construir_contexto()
     )
 
-    # Límite interno de peticiones
-    if llm_respuesta == "__FORNAVIVA_LIMITE__":
-        return RespuestaSalida(
-            respuesta=(
-                "⏳ Has enviado varios mensajes seguidos. "
-                "Espera aproximadamente un minuto para continuar "
-                "conversando con nuestro asistente."
-            ),
-            estado_reserva=None,
-        )
-
     # Gemini solicita iniciar una reserva
     if llm_respuesta == INICIAR_RESERVA:
         respuesta, nuevo_estado = gestionar_reserva(texto, None)
@@ -172,16 +162,27 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
         return RespuestaSalida(respuesta=llm_respuesta, estado_reserva=None)
 
     # Modo fallback estructurado
+    avisos = {
+        FalloLLM.LIMITE_MINUTO: "Has enviado varios mensajes seguidos. El asistente de IA ha alcanzado su límite local por minuto.",
+        FalloLLM.LIMITE_DIA: "El asistente de IA ha alcanzado su límite local diario.",
+        FalloLLM.CUOTA: "El proveedor de IA ha limitado temporalmente las solicitudes.",
+        FalloLLM.SERVICIO: "El asistente de IA no está disponible temporalmente.",
+        FalloLLM.TIEMPO: "El asistente de IA ha tardado demasiado en responder.",
+    }
     prefijo = _AVISO_MODO_LIMITADO
+    if isinstance(llm_respuesta, FalloLLM):
+        prefijo = f"⚠️ [Modo limitado — {avisos[llm_respuesta]} Estoy respondiendo con información estructurada.]\n\n"
 
     if intencion == "menu":
-        respuesta = prefijo + responder_menu()
+        respuesta = prefijo + responder_menu(texto)
     elif intencion == "horarios":
         respuesta = prefijo + responder_horarios()
     elif intencion == "alergenos":
         respuesta = prefijo + responder_alergenos(texto)
     elif intencion == "servicios":
         respuesta = prefijo + responder_servicios()
+    elif intencion == "historia":
+        respuesta = prefijo + responder_historia()
     elif intencion == "faq":
         respuesta = prefijo + responder_faq(texto)
     else:

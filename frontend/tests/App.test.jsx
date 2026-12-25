@@ -85,6 +85,11 @@ describe('Carta de Fornaviva', () => {
 
     expect(screen.queryByText('Bruschetta')).toBeNull()
 
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      'http://localhost:8000/api/health',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
+
     expect(fetchMock).toHaveBeenCalledWith(
       'http://localhost:8000/api/menu',
       expect.objectContaining({
