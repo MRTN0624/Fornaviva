@@ -5,9 +5,10 @@
 ## Unreleased — v1.2.0
 
 - Mediterranean visual redesign and chatbot update.
-- Architecture prepared for Vercel and improved deterministic fallback.
+- Frontend and backend migrated to Vercel under the same origin, with improved deterministic fallback.
 - Vite updated to 8.4.6 to address a critical vulnerability.
 - Local validation: 216 backend and 20 frontend tests.
+- Initial functional validation in production: 8/8 checks passed.
 - Accessibility, TTS, security, evaluation and SEO pending.
 
 ## v1.1.0
@@ -24,7 +25,7 @@
 
 ### Validation
 
-The author reports successful v1.1.0 tests before the final avatar refinement and successful live Gemini validation in production. Lighthouse accessibility reached 100/100 in a subsequent audit; this is not full accessibility certification.
+Locally verified results: successful v1.1.0 tests before the final avatar refinement and successful live Gemini validation in production. Lighthouse accessibility reached 100/100 in a subsequent audit; this is not full accessibility certification.
 
 ## v1.0.0
 

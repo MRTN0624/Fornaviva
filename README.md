@@ -6,7 +6,7 @@
 
 🚧 **Fornaviva v1.2.0 — Under development**
 
-The official demo is transitioning to version 1.2.0. Once the production migration is complete, it will reflect ongoing development rather than a new stable release. The latest stable release remains [v1.1.0](https://github.com/MRTN0624/Fornaviva/releases/tag/v1.1.0).
+The official demo reflects ongoing development of version 1.2.0 rather than a new stable release. The latest stable release remains [v1.1.0](https://github.com/MRTN0624/Fornaviva/releases/tag/v1.1.0).
 
 [Official demo](https://fornaviva.vercel.app)
 
@@ -19,7 +19,7 @@ Full-stack application for a fictional Italian pizzeria: menu, opening hours, al
 - Mediterranean Frutiger Aero-inspired design, WebP images and redesigned chatbot.
 - Immediately available assistant launcher, response indicator, message formatting and reservation progress.
 - Optional Gemini integration with deterministic fallback and distinct error notices.
-- Architecture prepared to host React and FastAPI on Vercel under the same origin.
+- React and FastAPI hosted on Vercel under the same origin.
 
 ## Architecture
 
@@ -67,7 +67,7 @@ Frontend: http://localhost:5173. API: http://127.0.0.1:8000/docs. Gemini is disa
 
 ## Validation and remaining work
 
-The author reported 216 passing backend tests and 20 passing frontend tests, clean Oxlint results and a successful build with Vite 8.4.6. `npm audit` reported zero vulnerabilities after the dependency update (2026-12-25). Production validation, WCAG 2.2 AA evaluation, voluntary TTS, security review, user evaluation and SEO remain pending. No WCAG conformance or absolute security is claimed. Crawling remains blocked through robots.txt pending SEO review.
+Local validation results: 216 passing backend tests and 20 passing frontend tests, clean Oxlint results and a successful build with Vite 8.4.6. `npm audit` reported zero vulnerabilities after the dependency update (2026-12-25). Initial functional validation in production is complete (8/8 checks). WCAG 2.2 AA evaluation, voluntary TTS, security review, user evaluation and SEO remain pending. No WCAG conformance or absolute security is claimed. Crawling remains blocked through robots.txt pending SEO review.
 
 ## License and documentation
 

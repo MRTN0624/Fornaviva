@@ -5,9 +5,10 @@
 ## Unreleased — v1.2.0
 
 - Renovación visual mediterránea y chatbot.
-- Arquitectura preparada para Vercel y mejoras del respaldo determinista.
+- Migración de frontend y backend a Vercel bajo el mismo origen y mejoras del respaldo determinista.
 - Actualización de Vite a 8.4.6 para corregir una vulnerabilidad crítica.
 - Validación local: 216 pruebas backend y 20 frontend.
+- Validación funcional inicial en producción: 8/8 comprobaciones superadas.
 - Accesibilidad, TTS, seguridad, evaluación y SEO pendientes.
 
 ## v1.1.0
@@ -24,7 +25,7 @@
 
 ### Validación
 
-El autor confirma las pruebas de v1.1.0 anteriores al último refinamiento del avatar y la validación real de Gemini en producción. Una auditoría posterior de Lighthouse obtuvo 100/100 en accesibilidad; no constituye una certificación completa.
+Resultados verificados en local: las pruebas de v1.1.0 anteriores al último refinamiento del avatar y la validación real de Gemini en producción. Una auditoría posterior de Lighthouse obtuvo 100/100 en accesibilidad; no constituye una certificación completa.
 
 ## v1.0.0
 

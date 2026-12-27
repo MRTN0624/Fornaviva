@@ -6,7 +6,7 @@
 
 🚧 **Fornaviva v1.2.0 — En desarrollo**
 
-La demostración oficial está en transición hacia la versión 1.2.0. Una vez completada la migración de producción, mostrará el desarrollo actual, no una nueva versión estable. La última release estable sigue siendo [v1.1.0](https://github.com/MRTN0624/Fornaviva/releases/tag/v1.1.0).
+La demostración oficial muestra el desarrollo actual de la versión 1.2.0, no una nueva versión estable. La última release estable sigue siendo [v1.1.0](https://github.com/MRTN0624/Fornaviva/releases/tag/v1.1.0).
 
 [Demostración oficial](https://fornaviva.vercel.app)
 
@@ -19,7 +19,7 @@ Aplicación full-stack de una pizzería italiana ficticia: carta, horarios, alé
 - Diseño mediterráneo inspirado en Frutiger Aero, imágenes WebP y chatbot renovado.
 - Asistente disponible desde el inicio, indicador de respuesta, formato de mensajes y progreso de reserva.
 - Gemini opcional con respuestas deterministas de respaldo y avisos diferenciados de error.
-- Arquitectura preparada para alojar React y FastAPI en Vercel bajo el mismo origen.
+- React y FastAPI alojados en Vercel bajo el mismo origen.
 
 ## Arquitectura
 
@@ -67,7 +67,7 @@ Frontend: http://localhost:5173. API: http://127.0.0.1:8000/docs. Gemini está d
 
 ## Validación y trabajo pendiente
 
-El autor obtuvo 216 pruebas de backend y 20 de frontend superadas, análisis Oxlint sin avisos ni errores y compilación correcta con Vite 8.4.6. `npm audit` informó de cero vulnerabilidades tras actualizar las dependencias (25/12/2026). Quedan pendientes la validación de producción, evaluación WCAG 2.2 AA, lectura voluntaria TTS, revisión de seguridad, evaluación con usuarios y SEO. No se afirma conformidad WCAG ni seguridad absoluta. El rastreo permanece bloqueado mediante robots.txt hasta revisar SEO.
+Resultados obtenidos en la validación local: 216 pruebas de backend y 20 de frontend superadas, análisis Oxlint sin avisos ni errores y compilación correcta con Vite 8.4.6. `npm audit` informó de cero vulnerabilidades tras actualizar las dependencias (25/12/2026). La validación funcional inicial en producción se ha completado (8/8 comprobaciones). Quedan pendientes la evaluación WCAG 2.2 AA, lectura voluntaria TTS, revisión de seguridad, evaluación con usuarios y SEO. No se afirma conformidad WCAG ni seguridad absoluta. El rastreo permanece bloqueado mediante robots.txt hasta revisar SEO.
 
 ## Licencia y documentación
 

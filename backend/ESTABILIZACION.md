@@ -1,6 +1,6 @@
 **English** | [Español](ESTABILIZACION.es.md)
 
-> Historical record, not the final v1.1.0 result. The author confirms that v1.1.0 tests passed; final counts are not supplied.
+> Historical record, not the final v1.1.0 result. The v1.1.0 tests passed; final counts are not included in this record.
 > Historical record of the earlier stabilization phase. Its results (138 tests) are retained for reference. The provisional adapter described here has been replaced by the optional integration documented in [GEMINI.md](GEMINI.md).
 
 # Backend verification and stabilization

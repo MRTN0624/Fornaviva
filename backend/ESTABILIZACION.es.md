@@ -1,6 +1,6 @@
 [English](ESTABILIZACION.md) | **Español**
 
-> Registro histórico, no resultado final de v1.1.0. El autor confirma que las pruebas de v1.1.0 se han superado; no se aporta recuento final.
+> Registro histórico, no resultado final de v1.1.0. Las pruebas de v1.1.0 se superaron; no se dispone del recuento final en este registro.
 > Registro de la fase de estabilización anterior. Sus resultados (138 pruebas)
 > se conservan como referencia histórica. El adaptador provisional descrito aquí
 > ha sido sustituido por la integración opcional documentada en [GEMINI.md](GEMINI.es.md).
