@@ -14,9 +14,9 @@ export function normalizeSpeech(text) {
     .replace(/⚠️?/gu,'Atención. ').replace(/·/g, '; ').replace(/✳|↗|↓|↑/gu,' ').replace(/[*_#]/g,'').replace(/\s+/g,' ').trim()
 }
 export function menuSpeech(dishes, allergens, onlyAllergens = false) {
-  return dishes.map(dish => {
+  return 'No se garantiza ausencia de contaminación cruzada. Consulta con el personal. ' + dishes.map(dish => {
     const item = allergens.platos.find(p => p.id === dish.id)
     const declared = !item || item.alergenos == null ? 'Información de alérgenos no confirmada.' : item.alergenos.length ? `Alérgenos declarados: ${item.alergenos.join(', ')}.` : 'Ningún alérgeno declarado según los datos disponibles.'
     return [dish.nombre, onlyAllergens ? '' : `${dish.categoria === 'Bevande' ? 'Bebidas' : dish.categoria}. ${dish.descripcion}. ${dish.precio.toFixed(2)} €`, declared, item?.nota].filter(Boolean).join('. ')
-  }).join('. ') + '. No se garantiza ausencia de contaminación cruzada. Consulta con el personal.'
+  }).join('. ') + '.'
 }

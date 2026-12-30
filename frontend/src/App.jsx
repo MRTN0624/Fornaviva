@@ -49,7 +49,9 @@ function App() {
             { label: 'Leer nuestra historia', getText: () => sectionText('historia') },
             { label: 'Leer toda la carta', getText: () => menuSpeech(dishes, info.alergenos) },
             { label: 'Leer alérgenos', getText: () => menuSpeech(dishes, info.alergenos, true) },
-            { label: 'Leer horarios, servicios y preguntas frecuentes', getText: () => sectionText('visitanos', true) },
+            { label: 'Leer horarios', getText: () => sectionText('horarios', true) },
+            { label: 'Leer servicios', getText: () => sectionText('servicios', true) },
+            { label: 'Leer preguntas frecuentes', getText: () => sectionText('faqs', true) },
             { label: 'Leer despedida', getText: () => sectionText('despedida') },
           ]} />
         </section>
