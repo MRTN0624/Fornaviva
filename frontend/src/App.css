@@ -110,3 +110,6 @@ h2,.hero h1 { font-family: 'Playfair Display',Georgia,serif; font-weight: 500; l
 .filter.active { box-shadow: inset 0 0 0 2px #fff,0 0 0 1px #15563f; }
 .footer a:not(.wordmark) { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
+
+.reading-panel h2 { font-size: 1rem; margin: 0; width: 100%; }
+.reading-panel .speech-controls button { min-height: 44px; max-width: 100%; white-space: normal; }

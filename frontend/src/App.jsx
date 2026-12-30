@@ -4,6 +4,7 @@ import ChatWidget from './ChatWidget'
 import RestaurantInfo, { useRestaurantInfo, DishAllergens } from './RestaurantInfo'
 import historia from './data/historia.json'
 import './App.css'
+import { menuSpeech } from './speechText'
 import SpeechControls, { useSpeech, sectionText } from './SpeechControls'
 
 const API_BASE = (import.meta.env.VITE_API_URL ?? (import.meta.env.PROD ? '' : 'http://localhost:8000')).replace(/\/+$/, '')
@@ -11,7 +12,6 @@ const filters = ['Todos', 'Pizzas', 'Antipasti', 'Dolci', 'Bebidas', 'Menú infa
 
 function App() {
   const speech = useSpeech()
-  const [readingSection, setReadingSection] = useState('inicio')
   const [state, dispatch] = useServices(API_BASE)
   const info = useRestaurantInfo(API_BASE)
   const [reserveRequest, setReserveRequest] = useState(0)
@@ -41,11 +41,17 @@ function App() {
 
       <main id="main-content" tabIndex={-1}>
         <section className="reading-panel" aria-label="Lectura por voz" data-no-speech="true">
-          <label htmlFor="reading-section">Escuchar contenido de la web</label>
-          <select disabled={!speech.supported} id="reading-section" value={readingSection} onChange={event => { speech.stop('website'); setReadingSection(event.target.value) }}>
-            <option value="inicio">Inicio</option><option value="filosofia">Nuestra esencia</option><option value="historia">Nuestra historia</option><option value="carta">Carta (categoría visible)</option><option value="visitanos">Horarios, servicios y preguntas abiertas</option><option value="despedida">Despedida</option>
-          </select>
-          <SpeechControls speech={speech} id="website" label="Lectura de la web" getText={() => sectionText(readingSection)} />
+          <h2>Escuchar contenido de la web</h2>
+          <SpeechControls speech={speech} id="website" label="Lectura de la web" choices={[
+            { label: 'Leer toda la página', getText: () => [sectionText('inicio'), sectionText('filosofia'), sectionText('historia'), menuSpeech(dishes, info.alergenos), sectionText('visitanos', true), sectionText('despedida')].join('. ') },
+            { label: 'Leer inicio', getText: () => sectionText('inicio') },
+            { label: 'Leer nuestra esencia', getText: () => sectionText('filosofia') },
+            { label: 'Leer nuestra historia', getText: () => sectionText('historia') },
+            { label: 'Leer toda la carta', getText: () => menuSpeech(dishes, info.alergenos) },
+            { label: 'Leer alérgenos', getText: () => menuSpeech(dishes, info.alergenos, true) },
+            { label: 'Leer horarios, servicios y preguntas frecuentes', getText: () => sectionText('visitanos', true) },
+            { label: 'Leer despedida', getText: () => sectionText('despedida') },
+          ]} />
         </section>
         <section className="hero" id="inicio">
           <div className="hero-copy">
@@ -72,7 +78,7 @@ function App() {
         <section className="menu-section section-pad" id="carta"><div className="section-heading"><div><p className="eyebrow dark">✳ &nbsp; EL SABOR DE FORNAVIVA</p><h2>La carta<span className="period">.</span></h2></div><p>Un recorrido por Italia, plato a plato.<br />Sin prisas, como debe ser.</p></div>
           <img className="section-photo menu-photo" src="/images/carta.webp" alt="Selección ilustrativa de pizzas, entrantes y postres italianos" width="1600" height="900" loading="lazy" decoding="async" />
           {state.menu === 'error' && <div className="menu-notice"><p role="status">No se ha podido actualizar la carta. Mostramos la versión guardada.</p><button type="button" onClick={() => dispatch({ type: 'RETRY_MENU' })}>Reintentar actualización</button></div>}
-          <div className="filters" role="group" aria-label="Filtrar carta">{filters.map((filter) => <button key={filter} type="button" aria-pressed={category === filter} className={category === filter ? 'filter active' : 'filter'} onClick={() => { speech.stop('website'); setCategory(filter) }}>{filter}</button>)}</div>
+          <div className="filters" role="group" aria-label="Filtrar carta">{filters.map((filter) => <button key={filter} type="button" aria-pressed={category === filter} className={category === filter ? 'filter active' : 'filter'} onClick={() => { setCategory(filter) }}>{filter}</button>)}</div>
           <p className="fv-visually-hidden" role="status">{category}: {visible.length} platos disponibles.</p>
           {visible.length === 0 ? <p className="menu-notice">No hay platos disponibles en esta categoría.</p> : <div className="dish-grid">{visible.map((dish, index) => <article className="dish" key={dish.id || `${dish.nombre}-${index}`}><div className="dish-number">{String(index + 1).padStart(2, '0')} <span>✳</span></div><div className="dish-content"><div className="dish-title-row"><h3>{dish.nombre}</h3><strong>{money(dish.precio)}</strong></div><p>{dish.descripcion}</p><span className="dish-category">{dish.categoria === "Bevande" ? "Bebidas" : dish.categoria}</span><DishAllergens dish={dish} data={info.alergenos} /></div></article>)}</div>}
           <p className="allergen-note">¿Tienes alguna alergia o intolerancia? Consulta con nuestro equipo antes de realizar tu pedido.</p>

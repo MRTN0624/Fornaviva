@@ -1,3 +1,4 @@
+import { normalizeSpeech } from './speechText'
 import { useEffect, useRef, useState } from 'react'
 
 export function useSpeech() {
@@ -19,7 +20,7 @@ export function useSpeech() {
   function play(id, text) {
     if (!supported || !text?.trim()) return
     stop()
-    const utterance = new window.SpeechSynthesisUtterance(text)
+    const utterance = new window.SpeechSynthesisUtterance(normalizeSpeech(text))
     utterance.lang = 'es-ES'
     const synth = window.speechSynthesis
     const voices = synth.getVoices?.() ?? []
@@ -50,23 +51,23 @@ export function useSpeech() {
 }
 
 // Read rendered content, excluding controls and collapsed details.
-export function sectionText(id) {
+export function sectionText(id, includeCollapsed = false) {
   const section = document.getElementById(id)
   if (!section) return ''
   const clone = section.cloneNode(true)
   clone.querySelectorAll('button, [aria-hidden="true"], [hidden], [data-no-speech], .fv-visually-hidden').forEach(node => node.remove())
-  clone.querySelectorAll('details:not([open])').forEach(node => node.remove())
+  if (!includeCollapsed) clone.querySelectorAll('details:not([open])').forEach(node => node.remove())
   return Array.from(clone.querySelectorAll('h1,h2,h3,p,dt,dd,.dish-title-row strong,.dish-category,summary'))
     .map(node => { node.querySelectorAll('br').forEach(br => br.replaceWith(' ')); return node.textContent.trim() }).filter(Boolean).join('. ')
 }
 
-export default function SpeechControls({ speech, id, label, getText }) {
+export default function SpeechControls({ speech, id, label, getText, choices }) {
   if (!speech) return null
   if (!speech.supported) return <p className="speech-unavailable">Lectura por voz no disponible en este navegador.</p>
   const active = speech.state.id === id
   const status = active ? speech.state.status : 'idle'
   return <div className="speech-controls" role="group" aria-label={label} data-no-speech="true">
-    <button type="button" onClick={() => speech.play(id, getText())}>Leer</button>
+    {choices ? choices.map(choice => <button key={choice.label} type="button" onClick={() => speech.play(id, choice.getText())}>{choice.label}</button>) : <button type="button" onClick={() => speech.play(id, getText())}>Leer</button>}
     <button type="button" aria-disabled={status !== 'playing'} onClick={() => status === 'playing' && speech.pause(id)}>Pausar</button>
     <button type="button" aria-disabled={status !== 'paused'} onClick={() => status === 'paused' && speech.resume(id)}>Continuar</button>
     <button type="button" aria-disabled={status === 'idle'} onClick={() => status !== 'idle' && speech.stop(id)}>Detener</button>
