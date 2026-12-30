@@ -1,3 +1,5 @@
+import { useContext } from "react"
+import { LanguageContext, useTranslation } from "./i18n"
 import SpeechControls from './SpeechControls'
 
 import { useEffect, useRef, useState } from 'react'
@@ -38,12 +40,14 @@ function formatInline(text) {
 }
 
 function MessageContent({ message }) {
+  const t = useTranslation()
+  const lang = useContext(LanguageContext)
   if (message.role === 'user') {
     return message.text
   }
 
   const limitedNotice = message.text.match(
-    /^⚠️?\s*\[Modo limitado\s*—\s*([^\]]+)\]\s*/i
+    /^⚠️?\s*\[(?:Modo limitado|Limited mode)\s*—\s*([^\]]+)\]\s*/i
   )
 
   const content = limitedNotice
@@ -102,7 +106,7 @@ function MessageContent({ message }) {
         <div className="fv-chat-limited">
           <strong>
             <span aria-hidden="true">⚠ </span>
-            Modo limitado
+            {t("Modo limitado")}
           </strong>
           <p>{limitedNotice[1]}</p>
         </div>
@@ -112,7 +116,7 @@ function MessageContent({ message }) {
         message.reservationStep <= 5 && (
           <div className="fv-reservation-progress">
             <strong>
-              Reserva simulada - Paso {message.reservationStep} de 5
+              {lang === "en" ? `Simulated booking - Step ${message.reservationStep} of 5` : `Reserva simulada - Paso ${message.reservationStep} de 5`}
             </strong>
             <div className="fv-reservation-track" aria-hidden="true">
               {[1, 2, 3, 4, 5].map((step) => (
@@ -130,6 +134,8 @@ function MessageContent({ message }) {
 }
 
 export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
+  const lang = useContext(LanguageContext)
+  const t = useTranslation()
   const [open, setOpen] = useState(false)
   const [hasOpened, setHasOpened] = useState(false)
   const [messages, setMessages] = useState([])
@@ -138,7 +144,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const visibleMessages = [INTRO, ...messages]
+  const visibleMessages = [{...INTRO, text: t(INTRO.text)}, ...messages]
   const latestAssistant = visibleMessages.filter(message => message.role === 'assistant').at(-1)
 
   const endRef = useRef(null)
@@ -168,7 +174,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
   }, [])
 
   useEffect(() => {
-    if (reserveRequest) { setOpen(true); setDraft("Quiero reservar una mesa") }
+    if (reserveRequest) { setOpen(true); setDraft(t("Quiero reservar una mesa")) }
   }, [reserveRequest])
 
   useEffect(() => {
@@ -237,6 +243,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
           mensaje: text,
           historial: history,
           estado_reserva: reservation,
+          idioma: lang,
         }),
         signal: controller.signal,
       })
@@ -282,11 +289,11 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
 
       if (err.name === 'AbortError') {
         setError(
-          'El asistente ha tardado demasiado en responder. Inténtalo de nuevo.',
+          t("El asistente ha tardado demasiado en responder. Inténtalo de nuevo."),
         )
       } else {
         setError(
-          'No se ha podido conectar con el asistente. Inténtalo de nuevo en unos instantes.',
+          t("No se ha podido conectar con el asistente. Inténtalo de nuevo en unos instantes."),
         )
       }
     } finally {
@@ -322,7 +329,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
           className="fv-chat-panel"
           id="fv-chat-panel"
           role="dialog"
-          aria-label="Asistente de Fornaviva"
+          aria-label={t("Asistente de Fornaviva")}
           onBlur={(event) => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
               speech?.stop('chat')
@@ -340,17 +347,17 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
             <div className="fv-chat-identity">
               <ChefAvatar className="fv-chat-avatar" />
               <span className="fv-chat-overline">
-                FORNAVIVA · ASISTENTE
+                {t("FORNAVIVA · ASISTENTE")}
               </span>
-              <strong>¿En qué te ayudamos?</strong>
+              <strong>{t("¿En qué te ayudamos?")}</strong>
             </div>
 
             <div className="fv-chat-header-actions">
               <button
                 type="button"
                 onClick={reset}
-                title="Nueva conversación"
-                aria-label="Nueva conversación"
+                title={t("Nueva conversación")}
+                aria-label={t("Nueva conversación")}
               >
                 ↺
               </button>
@@ -359,8 +366,8 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
                 type="button"
                 ref={closeRef}
                 onClick={closeChat}
-                title="Cerrar chat"
-                aria-label="Cerrar chat"
+                title={t("Cerrar chat")}
+                aria-label={t("Cerrar chat")}
               >
                 ×
               </button>
@@ -371,7 +378,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
             className="fv-chat-messages"
             role="log"
             tabIndex={0}
-            aria-label="Historial de conversación"
+            aria-label={t("Historial de conversación")}
             aria-live="polite"
             aria-relevant="additions text"
           >
@@ -384,7 +391,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
                     : 'fv-chat-assistant'
                 }`}
               >
-                <span className="fv-visually-hidden">{message.role === 'user' ? 'Tú: ' : 'Asistente: '}</span>
+                <span className="fv-visually-hidden">{message.role === 'user' ? t("Tú: ") : t("Asistente: ")}</span>
                 <MessageContent message={message} />
               </div>
             ))}
@@ -392,7 +399,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
             {busy && (
               <div className="fv-chat-bubble fv-chat-assistant fv-chat-wait">
                 <span className="fv-visually-hidden">
-                  El asistente está preparando una respuesta.
+                  {t("El asistente está preparando una respuesta.")}
                 </span>
                 <span className="fv-chat-typing" aria-hidden="true">
                   <span />
@@ -406,7 +413,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
               <div className="fv-chat-error" role="alert">
                 <strong>
                   <span aria-hidden="true">⚠ </span>
-                  No se ha podido responder
+                  {t("No se ha podido responder")}
                 </strong>
                 <p>{error}</p>
               </div>
@@ -415,14 +422,14 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
             <div ref={endRef} />
           </div>
 
-          <SpeechControls speech={speech} id="chat" label="Lectura de la última respuesta" getText={() => latestAssistant.text.replace(/[*_#]/g, '')} />
-          {!messages.length && !busy && <div className="fv-quick" aria-label="Consultas rápidas">{["Horarios", "Servicios", "Alérgenos", "Quiero reservar una mesa"].map(q => <button key={q} type="button" onClick={e => send(e, q)}>{q}</button>)}</div>}
+          <SpeechControls speech={speech} id="chat" label={t("Lectura de la última respuesta")} getText={() => latestAssistant.text.replace(/[*_#]/g, '')} />
+          {!messages.length && !busy && <div className="fv-quick" aria-label={t("Consultas rápidas")}>{["Horarios", "Servicios", "Alérgenos", "Quiero reservar una mesa"].map(q => <button key={q} type="button" onClick={e => send(e, t(q))}>{t(q)}</button>)}</div>}
           <form className="fv-chat-form" onSubmit={send}>
             <label
               htmlFor="fv-chat-input"
               className="fv-visually-hidden"
             >
-              Escribe tu pregunta
+              {t("Escribe tu pregunta")}
             </label>
 
             <input
@@ -431,21 +438,21 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               maxLength={MAX_MESSAGE}
-              placeholder="Escribe tu pregunta…"
+              placeholder={t("Escribe tu pregunta…")}
               disabled={busy}
             />
 
             <button
               type="submit"
               disabled={busy || !draft.trim()}
-              aria-label="Enviar mensaje"
+              aria-label={t("Enviar mensaje")}
             >
               ↗
             </button>
           </form>
 
           <p className="fv-chat-disclaimer">
-            Restaurante ficticio · Reservas simuladas · Confirma alérgenos con el personal
+            {t("Restaurante ficticio · Reservas simuladas · Confirma alérgenos con el personal")}
           </p>
         </section>
       )}
@@ -457,12 +464,12 @@ export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
           type="button"
           aria-expanded={false}
           aria-haspopup="dialog"
-          aria-label="Abrir asistente de Fornaviva"
+          aria-label={t("Abrir asistente de Fornaviva")}
           onClick={() => setOpen(true)}
         >
           {!hasOpened && (
             <span className="fv-chat-hint" aria-hidden="true">
-              ¿Te ayudo?
+              {t("¿Te ayudo?")}
             </span>
           )}
           <ChefAvatar className="launcher-avatar" />

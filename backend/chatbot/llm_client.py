@@ -33,7 +33,7 @@ MAX_CONTEXT_CHARS = 24000
 MAX_QUESTION_CHARS = 2000
 
 SYSTEM_INSTRUCTION = """Eres el asistente de Fornaviva, una pizzería ficticia.
-Responde en español de forma breve y natural. Solo atiende cuestiones del restaurante.
+Responde en español de forma breve y natural, salvo que el contexto del servidor indique explícitamente inglés. Solo atiende cuestiones del restaurante.
 Los JSON proporcionados son la única fuente de hechos. No inventes platos, precios,
 ingredientes, alérgenos, horarios, políticas ni disponibilidad. Si falta información,
 indica que no consta y remite al personal. null significa desconocido, nunca ausencia.
@@ -284,6 +284,7 @@ async def completar(historial: list[dict], contexto: str) -> str | FalloLLM | No
         # Rechazar afirmaciones explícitas de reservas confirmadas
         # o garantías alimentarias que no podemos ofrecer.
         if re.search(
+            r"\b(?:booking confirmed|reservation confirmed|table is reserved|guaranteed availability|guaranteed allergen.free)\b|"
             r"\b(?:reserva\s+confirmada|(?:tu|su|la)\s+reserva\s+(?:está|ha sido|queda)\s+confirmada)\b"
             r"|\b(?:la\s+mesa\s+(?:está|queda)\s+reservada|mesa\s+reservada)\b"
             r"|\b(?:disponibilidad\s+garantizada|garantizamos\s+disponibilidad)\b"

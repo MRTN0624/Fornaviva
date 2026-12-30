@@ -113,3 +113,5 @@ h2,.hero h1 { font-family: 'Playfair Display',Georgia,serif; font-weight: 500; l
 
 .reading-panel h2 { font-size: 1rem; margin: 0; width: 100%; }
 .reading-panel .speech-controls button { min-height: 44px; max-width: 100%; white-space: normal; }
+
+.language-select { max-width: 100%; min-height: 44px; border: 1px solid currentColor; border-radius: 8px; padding: 6px; background: white; color: #174c3b; }

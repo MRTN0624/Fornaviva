@@ -29,6 +29,8 @@ from chatbot.respuestas import (
 from chatbot.reservas import gestionar_reserva, _sanitizar_estado
 from chatbot.llm_client import completar, construir_contexto, INICIAR_RESERVA, FalloLLM
 
+from chatbot.english import query_es, translate
+
 router = APIRouter()
 
 _AVISO_MODO_LIMITADO = (
@@ -52,6 +54,7 @@ class MensajeHistorial(BaseModel):
 
 class MensajeEntrada(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    idioma: Literal["es", "en"] = "es"
     mensaje: str = Field(min_length=1, max_length=2000)
     historial: list[MensajeHistorial] = Field(default_factory=list, max_length=40)
     estado_reserva: dict[str, Any] | None = Field(default=None, max_length=16)
@@ -92,7 +95,18 @@ class RespuestaSalida(BaseModel):
 
 @router.post("/chat", response_model=RespuestaSalida)
 async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
+    english = entrada.idioma == "en"
     texto = entrada.mensaje
+    def output(respuesta, estado_reserva=None):
+        if english:
+            nombre = (estado_reserva or {}).get("nombre")
+            if nombre:
+                respuesta = translate(respuesta.replace(nombre, "\u0001")).replace("\u0001", nombre)
+            else:
+                respuesta = translate(respuesta)
+        return RespuestaSalida(respuesta=respuesta, estado_reserva=estado_reserva)
+    if english and texto.strip().lower() == "cancel":
+        texto = "cancelar"
     estado_raw = entrada.estado_reserva
 
     # ---------------------------------------------------------------
@@ -107,7 +121,7 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
         and estado_sanitizado is None
     ):
         respuesta, nuevo_estado = gestionar_reserva(texto, estado_raw)
-        return RespuestaSalida(
+        return output(
             respuesta=respuesta, estado_reserva=_serializar_estado(nuevo_estado)
         )
 
@@ -118,7 +132,7 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
 
     if reserva_activa:
         respuesta, nuevo_estado = gestionar_reserva(texto, estado_sanitizado)
-        return RespuestaSalida(
+        return output(
             respuesta=respuesta,
             estado_reserva=_serializar_estado(nuevo_estado),
         )
@@ -126,12 +140,13 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
     # ---------------------------------------------------------------
     # Sin reserva activa → intentar LLM primero, fallback a estructurado
     # ---------------------------------------------------------------
-    intencion = detectar_intencion(texto)
+    consulta = query_es(texto) if english else texto
+    intencion = detectar_intencion(consulta)
 
     # Si la intención es reserva, el LLM nunca la gestiona directamente
     if intencion == "reserva":
         respuesta, nuevo_estado = gestionar_reserva(texto, None)
-        return RespuestaSalida(
+        return output(
             respuesta=respuesta,
             estado_reserva=_serializar_estado(nuevo_estado),
         )
@@ -149,13 +164,13 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
 
     llm_respuesta = await completar(
         historial_reciente,
-        construir_contexto()
+        construir_contexto() + ("\nRespond in English, not Spanish." if english else "")
     )
 
     # Gemini solicita iniciar una reserva
     if llm_respuesta == INICIAR_RESERVA:
         respuesta, nuevo_estado = gestionar_reserva(texto, None)
-        return RespuestaSalida(
+        return output(
             respuesta=respuesta, estado_reserva=_serializar_estado(nuevo_estado)
         )
     if isinstance(llm_respuesta, str) and llm_respuesta.strip():
@@ -174,21 +189,21 @@ async def chat(entrada: MensajeEntrada) -> RespuestaSalida:
         prefijo = f"⚠️ [Modo limitado — {avisos[llm_respuesta]} Estoy respondiendo con información estructurada.]\n\n"
 
     if intencion == "menu":
-        respuesta = prefijo + responder_menu(texto)
+        respuesta = prefijo + responder_menu(consulta)
     elif intencion == "horarios":
         respuesta = prefijo + responder_horarios()
     elif intencion == "alergenos":
-        respuesta = prefijo + responder_alergenos(texto)
+        respuesta = prefijo + responder_alergenos(consulta)
     elif intencion == "servicios":
         respuesta = prefijo + responder_servicios()
     elif intencion == "historia":
         respuesta = prefijo + responder_historia()
     elif intencion == "faq":
-        respuesta = prefijo + responder_faq(texto)
+        respuesta = prefijo + responder_faq(consulta)
     else:
-        respuesta = prefijo + responder_desconocido()
+        respuesta = prefijo + ("I can help with the menu, opening hours, allergens, services, FAQs and simulated bookings. What would you like to know?" if english else responder_desconocido())
 
-    return RespuestaSalida(respuesta=respuesta, estado_reserva=None)
+    return output(respuesta=respuesta, estado_reserva=None)
 
 
 def _serializar_estado(estado: dict | None) -> dict | None:
