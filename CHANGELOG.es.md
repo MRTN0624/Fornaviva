@@ -9,7 +9,9 @@
 - Actualización de Vite a 8.4.6 para corregir una vulnerabilidad crítica.
 - Validación local: 216 pruebas backend y 20 frontend.
 - Validación funcional inicial en producción: 8/8 comprobaciones superadas.
-- Accesibilidad, TTS, seguridad, evaluación y SEO pendientes.
+- Mejoras de accesibilidad: salto al contenido, navegación por teclado, etiquetas del historial del chat, estado de la carta y ajustes de contraste.
+- Lectura voluntaria mediante síntesis de voz del navegador para secciones de la web y la última respuesta del asistente, con pausa, continuación y parada. Sin dependencias adicionales.
+- Validación de accesibilidad y voz, seguridad, evaluación y SEO pendientes.
 
 ## v1.1.0
 

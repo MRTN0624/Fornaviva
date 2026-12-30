@@ -204,3 +204,13 @@ describe('Carta de Fornaviva', () => {
     ).toBeTruthy()
   })
 })
+
+it('offers a skip link and announces the selected menu category', () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+  render(<App />)
+  const skip = screen.getByRole('link', { name: 'Saltar al contenido principal' })
+  expect(skip.getAttribute('href')).toBe('#main-content')
+  fireEvent.click(skip)
+  expect(document.activeElement).toBe(screen.getByRole('main'))
+  expect(screen.getByText(/Pizzas: \d+ platos disponibles/)).toBeTruthy()
+})

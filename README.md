@@ -67,7 +67,7 @@ Frontend: http://localhost:5173. API: http://127.0.0.1:8000/docs. Gemini is disa
 
 ## Validation and remaining work
 
-Local validation results: 216 passing backend tests and 20 passing frontend tests, clean Oxlint results and a successful build with Vite 8.4.6. `npm audit` reported zero vulnerabilities after the dependency update (2026-12-25). Initial functional validation in production is complete (8/8 checks). WCAG 2.2 AA evaluation, voluntary TTS, security review, user evaluation and SEO remain pending. No WCAG conformance or absolute security is claimed. Crawling remains blocked through robots.txt pending SEO review.
+Local validation results: 216 passing backend tests and 20 passing frontend tests, clean Oxlint results and a successful build with Vite 8.4.6. `npm audit` reported zero vulnerabilities after the dependency update (2026-12-25). Initial functional validation in production is complete (8/8 checks). Accessibility improvements and optional browser-based speech synthesis have been implemented in development; their validation, security review, user evaluation and SEO remain pending. Speech is started only by the user, uses the browser/OS voices (local Spanish voices preferred when available), and does not replace screen readers. Website reading covers the selected section and visible menu category; chat reading covers the latest assistant response. No WCAG conformance or absolute security is claimed. Crawling remains blocked through robots.txt pending SEO review.
 
 ## License and documentation
 

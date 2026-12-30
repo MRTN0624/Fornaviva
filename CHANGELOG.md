@@ -9,7 +9,9 @@
 - Vite updated to 8.4.6 to address a critical vulnerability.
 - Local validation: 216 backend and 20 frontend tests.
 - Initial functional validation in production: 8/8 checks passed.
-- Accessibility, TTS, security, evaluation and SEO pending.
+- Accessibility improvements: skip link, keyboard navigation, chat history labels, menu status and contrast adjustments.
+- Optional browser speech synthesis for selected website sections and the latest assistant response, with pause, resume and stop. No additional dependencies.
+- Accessibility and speech validation, security, evaluation and SEO pending.
 
 ## v1.1.0
 

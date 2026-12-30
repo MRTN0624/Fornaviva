@@ -67,7 +67,7 @@ Frontend: http://localhost:5173. API: http://127.0.0.1:8000/docs. Gemini está d
 
 ## Validación y trabajo pendiente
 
-Resultados obtenidos en la validación local: 216 pruebas de backend y 20 de frontend superadas, análisis Oxlint sin avisos ni errores y compilación correcta con Vite 8.4.6. `npm audit` informó de cero vulnerabilidades tras actualizar las dependencias (25/12/2026). La validación funcional inicial en producción se ha completado (8/8 comprobaciones). Quedan pendientes la evaluación WCAG 2.2 AA, lectura voluntaria TTS, revisión de seguridad, evaluación con usuarios y SEO. No se afirma conformidad WCAG ni seguridad absoluta. El rastreo permanece bloqueado mediante robots.txt hasta revisar SEO.
+Resultados obtenidos en la validación local: 216 pruebas de backend y 20 de frontend superadas, análisis Oxlint sin avisos ni errores y compilación correcta con Vite 8.4.6. `npm audit` informó de cero vulnerabilidades tras actualizar las dependencias (25/12/2026). La validación funcional inicial en producción se ha completado (8/8 comprobaciones). Se han incorporado mejoras de accesibilidad y lectura voluntaria mediante síntesis de voz del navegador en desarrollo; quedan pendientes su validación, revisión de seguridad, evaluación con usuarios y SEO. La lectura solo se inicia a petición del usuario, utiliza las voces del navegador o sistema (preferentemente locales en español cuando estén disponibles) y no sustituye a los lectores de pantalla. La lectura de la web abarca la sección seleccionada y la categoría visible de la carta; la del chat, la última respuesta del asistente. No se afirma conformidad WCAG ni seguridad absoluta. El rastreo permanece bloqueado mediante robots.txt hasta revisar SEO.
 
 ## Licencia y documentación
 

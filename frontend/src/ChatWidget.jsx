@@ -1,3 +1,4 @@
+import SpeechControls from './SpeechControls'
 
 import { useEffect, useRef, useState } from 'react'
 import './ChatWidget.css'
@@ -128,7 +129,7 @@ function MessageContent({ message }) {
   )
 }
 
-export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
+export default function ChatWidget({ apiBase, reserveRequest = 0, speech }) {
   const [open, setOpen] = useState(false)
   const [hasOpened, setHasOpened] = useState(false)
   const [messages, setMessages] = useState([])
@@ -138,6 +139,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
   const [error, setError] = useState('')
 
   const visibleMessages = [INTRO, ...messages]
+  const latestAssistant = visibleMessages.filter(message => message.role === 'assistant').at(-1)
 
   const endRef = useRef(null)
   const inputRef = useRef(null)
@@ -156,7 +158,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
       })
 
     }
-  }, [messages, open, busy])
+  }, [messages, open, busy, error])
 
   useEffect(() => {
     return () => {
@@ -180,6 +182,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
   }, [open])
 
   function closeChat() {
+    speech?.stop('chat')
     restoreFocusRef.current = true
     setOpen(false)
   }
@@ -193,6 +196,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
       return
     }
 
+    speech?.stop('chat')
     let history = messages
       .filter((message) => !message.error)
       .slice(-20)
@@ -297,6 +301,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
   }
 
   function reset() {
+    speech?.stop('chat')
     requestIdRef.current += 1
 
     controllerRef.current?.abort()
@@ -315,8 +320,15 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
       {open && (
         <section
           className="fv-chat-panel"
+          id="fv-chat-panel"
           role="dialog"
           aria-label="Asistente de Fornaviva"
+          onBlur={(event) => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+              speech?.stop('chat')
+              setOpen(false)
+            }
+          }}
           onKeyDown={(event) => {
             if (event.key === 'Escape') {
               event.preventDefault()
@@ -358,6 +370,8 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
           <div
             className="fv-chat-messages"
             role="log"
+            tabIndex={0}
+            aria-label="Historial de conversación"
             aria-live="polite"
             aria-relevant="additions text"
           >
@@ -370,6 +384,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
                     : 'fv-chat-assistant'
                 }`}
               >
+                <span className="fv-visually-hidden">{message.role === 'user' ? 'Tú: ' : 'Asistente: '}</span>
                 <MessageContent message={message} />
               </div>
             ))}
@@ -400,6 +415,7 @@ export default function ChatWidget({ apiBase, reserveRequest = 0 }) {
             <div ref={endRef} />
           </div>
 
+          <SpeechControls speech={speech} id="chat" label="Lectura de la última respuesta" getText={() => latestAssistant.text.replace(/[*_#]/g, '')} />
           {!messages.length && !busy && <div className="fv-quick" aria-label="Consultas rápidas">{["Horarios", "Servicios", "Alérgenos", "Quiero reservar una mesa"].map(q => <button key={q} type="button" onClick={e => send(e, q)}>{q}</button>)}</div>}
           <form className="fv-chat-form" onSubmit={send}>
             <label

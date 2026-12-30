@@ -283,3 +283,16 @@
     animation-timing-function: steps(1, end);
   }
 }
+/* Accesibilidad: contraste, foco y controles de lectura */
+.fv-chat-header,.fv-chat-user,.fv-chat-form button:not(:disabled) { background: linear-gradient(180deg,#28794f,#246f53 45%,#15563f); }
+.fv-chat-overline { color: #fff; }
+.fv-chat-panel { background: linear-gradient(155deg,#f8fffc,#e2f5ef 55%,#d9eef6); max-width: calc(100vw - 48px); }
+.fv-chat-header-actions button { min-width: 36px; min-height: 36px; }
+.fv-chat-form input { border-color: #527c6e; }
+.fv-chat-messages:focus-visible { outline-offset: -4px; }
+.fv-chat-panel > .speech-controls { padding: 6px 12px; border-top: 1px solid #a9cec4; }
+.fv-chat-panel > .speech-unavailable { margin: 4px 12px; }
+.fv-quick button { min-height: 32px; }
+@media(max-width:600px) { .fv-chat-panel { max-width: calc(100vw - 24px); } }
+@media(max-height:500px) { .fv-chat-panel { height: calc(100dvh - 24px); } .fv-chat-header { padding: 8px 12px; } .fv-chat-disclaimer { padding-bottom: 4px; } }
+@media(prefers-reduced-motion:reduce) { .fv-chat-hint { animation: none; opacity: 1; visibility: visible; } }

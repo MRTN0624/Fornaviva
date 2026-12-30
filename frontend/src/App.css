@@ -95,3 +95,18 @@ h2,.hero h1 { font-family: 'Playfair Display',Georgia,serif; font-weight: 500; l
   .hours-list dd { text-align: left; }
   .footer { padding: 30px 6% 115px; flex-direction: column; align-items: start; }
 }
+
+/* Accesibilidad y lectura voluntaria */
+.skip-link { position: absolute; left: 12px; top: 12px; z-index: 2000; padding: 12px 18px; background: #fff; color: #173c30; border: 2px solid #075c92; border-radius: 8px; transform: translateY(-200%); }
+.skip-link:focus { transform: none; }
+.reading-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 5%; background: #edf8ee; color: #173c30; }
+.reading-panel label { font-weight: 700; }
+.reading-panel select { min-height: 44px; max-width: 100%; font: inherit; color: #173c30; background: #fff; border: 1px solid #527c6e; border-radius: 8px; padding: 6px; }
+.speech-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.speech-controls button { min-height: 36px; padding: 6px 10px; border: 1px solid #527c6e; border-radius: 8px; background: #fff; color: #174c3b; font-size: 13px; font-weight: 600; }
+.speech-controls button[aria-disabled="true"] { background: #e4eee9; color: #52665d; cursor: default; }
+.speech-controls span, .speech-unavailable { font-size: 13px; color: #38594e; }
+.header-cta,.button,.reserve-link,.menu-notice button,.menu-toggle,.filter.active,.filter:hover { background: linear-gradient(180deg,#28794f,#246f53 45%,#15563f); }
+.filter.active { box-shadow: inset 0 0 0 2px #fff,0 0 0 1px #15563f; }
+.footer a:not(.wordmark) { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
