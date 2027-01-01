@@ -13,6 +13,11 @@
 - Lectura voluntaria mediante síntesis de voz del navegador para secciones de la web y la última respuesta del asistente, con pausa, continuación y parada. Sin dependencias adicionales.
 - Validación de accesibilidad y voz, seguridad, evaluación y SEO pendientes.
 
+- Interfaz español/inglés y preferencia persistente; parámetro de idioma del chat y adaptación determinista al inglés.
+- Lecturas independientes de horarios, servicios y FAQ; carta completa, advertencia de contaminación cruzada y reproducción secuencial de textos largos.
+- Reinicio del chat y detención de voz al cambiar de idioma.
+- Nuevas pruebas de inglés y voz; resultados definitivos pendientes.
+
 ## v1.1.0
 
 - Horarios semanales, servicios e instalaciones (incluidos métodos de pago), FAQ desplegables y alérgenos por plato visibles en la web.

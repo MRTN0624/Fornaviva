@@ -13,3 +13,8 @@ python run_local.py
 ```
 
 En Vercel configura las mismas variables exclusivamente en el backend. No guardes claves en Git ni en variables VITE_. Gemini recibe contexto de los JSON y un historial filtrado; no introduzcas datos personales reales. Python controla las reservas simuladas. Si Gemini no está disponible, el backend responde mediante reglas deterministas cuando es posible. El presupuesto local por proceso es de 10 solicitudes/minuto y 100/24 horas; enfriamiento de 60 segundos tras fallos aplicables y timeout de 12 segundos. No garantiza una cuota global ni ausencia de costes: consulta las condiciones del proveedor.
+
+
+## Idioma
+
+El chat admite `idioma: "es" | "en"`. Las consultas inglesas añaden una instrucción de idioma al contexto del modelo. Python adapta las consultas y traduce respuestas estructuradas mediante diccionarios; las reglas de reserva son compartidas. La cobertura lingüística es limitada.

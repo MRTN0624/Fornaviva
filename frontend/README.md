@@ -2,14 +2,4 @@
 
 # Fornaviva — Frontend
 
-React and Vite. v1.2.0 under development. Mediterranean design, local menu with API synchronization, assistant with response indicator and simulated reservations. Production uses the same origin by default; local development uses http://localhost:8000. `VITE_API_URL` can override the origin.
-
-```powershell
-npm ci
-npm run dev -- --port 5173 --strictPort
-npm test
-npm run lint
-npm run build
-```
-
-[Main documentation](../README.md)
+React/Vite interface. `App.jsx` integrates menu, language and speech; `RestaurantInfo.jsx` renders restaurant information; `ChatWidget.jsx` manages conversation and simulated booking state. `i18n.js` translates content using a dictionary; `SpeechControls.jsx` and `speechText.js` manage playback and text normalisation. Local JSON copies provide initial content and API updates replace available data. Run `npm ci`, `npm run dev`, `npm test`, `npm run lint`, `npm run build` in this directory. Production uses same-origin API URLs; local defaults to http://localhost:8000. `VITE_API_URL` overrides the origin. Run `python scripts/sync_data.py` from repository root after canonical data changes and review translations. See [main README](../README.md).

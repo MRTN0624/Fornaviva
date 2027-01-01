@@ -13,6 +13,11 @@
 - Optional browser speech synthesis for selected website sections and the latest assistant response, with pause, resume and stop. No additional dependencies.
 - Accessibility and speech validation, security, evaluation and SEO pending.
 
+- Spanish/English interface and persistent language preference; chat language parameter and deterministic English adaptation.
+- Independent speech controls for hours, services and FAQs; full menu reading, cross-contact warning and sequential playback of long text.
+- Chat resets and speech stops on language change.
+- Added English and speech regression tests; final results pending.
+
 ## v1.1.0
 
 - Weekly opening hours, services and facilities (including payment methods), expandable FAQs and per-dish allergens visible on the website.
